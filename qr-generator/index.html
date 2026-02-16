@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - Free Online QR Code Maker</title>
+    <meta name="description" content="Generate QR codes for URLs, text, WiFi, email, and phone numbers. Custom colors and sizes. Free online.">
+    <meta name="keywords" content="QR code generator, QR code maker, free QR code, URL QR code, WiFi QR code, email QR code">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="QR Code Generator - Free Online QR Code Maker">
+    <meta property="og:description" content="Generate QR codes for URLs, text, WiFi, email, and phone numbers. Custom colors and sizes. Free online.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="QR Code Generator - Free Online QR Code Maker">
+    <meta name="twitter:description" content="Generate QR codes for URLs, text, WiFi, email, and phone numbers. Custom colors and sizes. Free online.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9874;</text></svg>">
+    <link rel="canonical" href="/qr-generator/">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        #qr-preview img, #qr-preview canvas {
+            margin: 0 auto !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold hover:text-indigo-100 transition-colors">Utility Tools</a>
+            <span class="text-sm font-medium text-indigo-100">QR Code Generator</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">QR Code Generator</h1>
+            <p class="text-gray-600">Generate QR codes for URLs, text, WiFi networks, and email. Customize colors and size, then download or copy.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Left Panel: Input -->
+            <div class="space-y-6">
+                <!-- QR Type Tabs -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Content</h2>
+                    <div class="flex flex-wrap gap-1 mb-5 bg-gray-100 rounded-lg p-1">
+                        <button onclick="switchTab('url')" id="tab-url" class="tab-btn flex-1 min-w-[60px] py-2 px-3 rounded-md text-sm font-medium transition-colors bg-white text-indigo-600 shadow-sm">URL</button>
+                        <button onclick="switchTab('text')" id="tab-text" class="tab-btn flex-1 min-w-[60px] py-2 px-3 rounded-md text-sm font-medium transition-colors text-gray-600 hover:text-gray-900">Text</button>
+                        <button onclick="switchTab('wifi')" id="tab-wifi" class="tab-btn flex-1 min-w-[60px] py-2 px-3 rounded-md text-sm font-medium transition-colors text-gray-600 hover:text-gray-900">WiFi</button>
+                        <button onclick="switchTab('email')" id="tab-email" class="tab-btn flex-1 min-w-[60px] py-2 px-3 rounded-md text-sm font-medium transition-colors text-gray-600 hover:text-gray-900">Email</button>
+                    </div>
+
+                    <!-- URL Tab -->
+                    <div id="panel-url" class="tab-panel">
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">URL</label>
+                        <input type="url" id="input-url" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="https://example.com" value="https://example.com">
+                    </div>
+
+                    <!-- Text Tab -->
+                    <div id="panel-text" class="tab-panel hidden">
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Plain Text</label>
+                        <textarea id="input-text" rows="4" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition resize-y" placeholder="Enter your text here..."></textarea>
+                    </div>
+
+                    <!-- WiFi Tab -->
+                    <div id="panel-wifi" class="tab-panel hidden">
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Network Name (SSID)</label>
+                                <input type="text" id="input-wifi-ssid" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="MyWiFiNetwork">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
+                                <input type="text" id="input-wifi-password" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="password123">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Encryption</label>
+                                <select id="input-wifi-encryption" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition bg-white">
+                                    <option value="WPA">WPA/WPA2</option>
+                                    <option value="WEP">WEP</option>
+                                    <option value="nopass">None</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Tab -->
+                    <div id="panel-email" class="tab-panel hidden">
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
+                                <input type="email" id="input-email-address" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="hello@example.com">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Subject</label>
+                                <input type="text" id="input-email-subject" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="Hello!">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Body</label>
+                                <textarea id="input-email-body" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition resize-y" placeholder="Message body..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customization Options -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Customization</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Foreground Color</label>
+                            <div class="flex items-center gap-3">
+                                <input type="color" id="fg-color" value="#000000" class="w-10 h-10 rounded cursor-pointer border border-gray-300">
+                                <span id="fg-color-label" class="text-sm text-gray-500 font-mono">#000000</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Background Color</label>
+                            <div class="flex items-center gap-3">
+                                <input type="color" id="bg-color" value="#ffffff" class="w-10 h-10 rounded cursor-pointer border border-gray-300">
+                                <span id="bg-color-label" class="text-sm text-gray-500 font-mono">#ffffff</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Size: <span id="size-label">256</span>px</label>
+                        <input type="range" id="size-slider" min="128" max="512" value="256" step="16" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>128px</span>
+                            <span>512px</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Error Correction Level</label>
+                        <div class="flex gap-2">
+                            <button onclick="setErrorLevel('L')" id="ec-L" class="ec-btn flex-1 py-2 px-3 rounded-lg text-sm font-medium border transition-colors bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200">L (7%)</button>
+                            <button onclick="setErrorLevel('M')" id="ec-M" class="ec-btn flex-1 py-2 px-3 rounded-lg text-sm font-medium border transition-colors bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200">M (15%)</button>
+                            <button onclick="setErrorLevel('Q')" id="ec-Q" class="ec-btn flex-1 py-2 px-3 rounded-lg text-sm font-medium border transition-colors bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200">Q (25%)</button>
+                            <button onclick="setErrorLevel('H')" id="ec-H" class="ec-btn flex-1 py-2 px-3 rounded-lg text-sm font-medium border transition-colors bg-indigo-600 text-white border-indigo-600">H (30%)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Preview & Actions -->
+            <div class="space-y-6">
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Preview</h2>
+                    <div id="qr-preview" class="flex items-center justify-center min-h-[280px] bg-gray-50 rounded-lg border-2 border-dashed border-gray-200 p-6">
+                        <p class="text-gray-400 text-sm" id="qr-placeholder">Enter content to generate a QR code</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Export</h2>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="downloadPNG()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            Download PNG
+                        </button>
+                        <button onclick="downloadSVG()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            Download SVG
+                        </button>
+                        <button onclick="copyToClipboard()" id="copy-btn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                            Copy to Clipboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-5xl mx-auto px-4 py-8">
+            <p class="text-sm text-gray-500 mb-4">Free online utility tools - no sign-up required.</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="/json-formatter/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">JSON Formatter</a>
+                <a href="/pdf-merger/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">PDF Merger</a>
+                <a href="/qr-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors font-medium">QR Generator</a>
+                <a href="/image-compressor/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Image Compressor</a>
+                <a href="/gradient-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Gradient Generator</a>
+                <a href="/base64-tool/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Base64 Tool</a>
+                <a href="/word-counter/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Word Counter</a>
+                <a href="/screenshot-beautifier/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Screenshot Beautifier</a>
+                <a href="/uuid-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">UUID Generator</a>
+                <a href="/invoice-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Invoice Generator</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // State
+        let currentTab = 'url';
+        let errorLevel = 'H';
+        let qrInstance = null;
+        let qrGenerated = false;
+        let debounceTimer = null;
+
+        // Tab switching
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('panel-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                b.classList.add('text-gray-600', 'hover:text-gray-900');
+            });
+            const activeBtn = document.getElementById('tab-' + tab);
+            activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+            activeBtn.classList.remove('text-gray-600', 'hover:text-gray-900');
+            scheduleUpdate();
+        }
+
+        // Error correction level
+        function setErrorLevel(level) {
+            errorLevel = level;
+            document.querySelectorAll('.ec-btn').forEach(b => {
+                b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                b.classList.add('bg-gray-100', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-200');
+            });
+            const activeBtn = document.getElementById('ec-' + level);
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+            activeBtn.classList.remove('bg-gray-100', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-200');
+            scheduleUpdate();
+        }
+
+        // Get QR content based on active tab
+        function getQRContent() {
+            switch (currentTab) {
+                case 'url':
+                    return document.getElementById('input-url').value.trim();
+                case 'text':
+                    return document.getElementById('input-text').value.trim();
+                case 'wifi': {
+                    const ssid = document.getElementById('input-wifi-ssid').value.trim();
+                    const pass = document.getElementById('input-wifi-password').value.trim();
+                    const enc = document.getElementById('input-wifi-encryption').value;
+                    if (!ssid) return '';
+                    let wifiStr = 'WIFI:T:' + enc + ';S:' + ssid + ';';
+                    if (enc !== 'nopass' && pass) wifiStr += 'P:' + pass + ';';
+                    wifiStr += ';';
+                    return wifiStr;
+                }
+                case 'email': {
+                    const addr = document.getElementById('input-email-address').value.trim();
+                    const subj = document.getElementById('input-email-subject').value.trim();
+                    const body = document.getElementById('input-email-body').value.trim();
+                    if (!addr) return '';
+                    let mailto = 'mailto:' + addr;
+                    const params = [];
+                    if (subj) params.push('subject=' + encodeURIComponent(subj));
+                    if (body) params.push('body=' + encodeURIComponent(body));
+                    if (params.length) mailto += '?' + params.join('&');
+                    return mailto;
+                }
+                default:
+                    return '';
+            }
+        }
+
+        // Map error level string to QRCode constant
+        function getErrorCorrectionLevel() {
+            const levels = { L: 1, M: 0, Q: 3, H: 2 };
+            return levels[errorLevel] || 2;
+        }
+
+        // Debounced update
+        function scheduleUpdate() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(generateQR, 200);
+        }
+
+        // Generate QR code
+        function generateQR() {
+            const content = getQRContent();
+            const size = parseInt(document.getElementById('size-slider').value);
+            const fgColor = document.getElementById('fg-color').value;
+            const bgColor = document.getElementById('bg-color').value;
+            const preview = document.getElementById('qr-preview');
+            const placeholder = document.getElementById('qr-placeholder');
+
+            if (!content) {
+                if (qrInstance) {
+                    qrInstance.clear();
+                    qrInstance = null;
+                    preview.innerHTML = '<p class="text-gray-400 text-sm" id="qr-placeholder">Enter content to generate a QR code</p>';
+                }
+                qrGenerated = false;
+                return;
+            }
+
+            // Remove placeholder if it exists
+            if (placeholder) {
+                placeholder.remove();
+            }
+
+            if (qrInstance) {
+                // Destroy and recreate to handle size changes
+                preview.innerHTML = '';
+                qrInstance = null;
+            }
+
+            // Create container div for QRCode library
+            const qrDiv = document.createElement('div');
+            qrDiv.id = 'qr-canvas-container';
+            preview.appendChild(qrDiv);
+
+            try {
+                qrInstance = new QRCode(qrDiv, {
+                    text: content,
+                    width: size,
+                    height: size,
+                    colorDark: fgColor,
+                    colorLight: bgColor,
+                    correctLevel: getErrorCorrectionLevel()
+                });
+                qrGenerated = true;
+            } catch (e) {
+                console.error('QR generation error:', e);
+                preview.innerHTML = '<p class="text-red-500 text-sm">Error generating QR code. Content may be too long.</p>';
+                qrGenerated = false;
+            }
+        }
+
+        // Download PNG
+        function downloadPNG() {
+            if (!qrGenerated) return;
+            const canvas = document.querySelector('#qr-preview canvas');
+            if (!canvas) {
+                // Fallback: try getting the image
+                const img = document.querySelector('#qr-preview img');
+                if (img) {
+                    const link = document.createElement('a');
+                    link.download = 'qrcode.png';
+                    link.href = img.src;
+                    link.click();
+                }
+                return;
+            }
+            const link = document.createElement('a');
+            link.download = 'qrcode.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Download SVG
+        function downloadSVG() {
+            if (!qrGenerated) return;
+            const canvas = document.querySelector('#qr-preview canvas');
+            const img = document.querySelector('#qr-preview img');
+            const source = canvas || img;
+            if (!source) return;
+
+            const size = parseInt(document.getElementById('size-slider').value);
+            const fgColor = document.getElementById('fg-color').value;
+            const bgColor = document.getElementById('bg-color').value;
+
+            // Read pixel data from canvas to build SVG
+            let sourceCanvas = canvas;
+            if (!sourceCanvas && img) {
+                sourceCanvas = document.createElement('canvas');
+                sourceCanvas.width = img.naturalWidth || size;
+                sourceCanvas.height = img.naturalHeight || size;
+                const ctx = sourceCanvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+            }
+
+            if (!sourceCanvas) return;
+
+            const ctx = sourceCanvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+            const pixels = imageData.data;
+            const w = sourceCanvas.width;
+            const h = sourceCanvas.height;
+
+            // Detect module size by scanning top-left quiet zone
+            let moduleSize = 1;
+            // Find first dark pixel
+            for (let x = 0; x < w; x++) {
+                const idx = x * 4;
+                if (pixels[idx] < 128) {
+                    moduleSize = Math.max(1, Math.round(x > 0 ? w / Math.round(w / (x > 4 ? x - 4 : 1)) : 1));
+                    break;
+                }
+            }
+            // Simple approach: each pixel maps to a module
+            // Build SVG with rectangles for dark modules
+            let svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${size}" height="${size}">`;
+            svgContent += `<rect width="${w}" height="${h}" fill="${bgColor}"/>`;
+
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const idx = (y * w + x) * 4;
+                    if (pixels[idx] < 128) {
+                        svgContent += `<rect x="${x}" y="${y}" width="1" height="1" fill="${fgColor}"/>`;
+                    }
+                }
+            }
+            svgContent += '</svg>';
+
+            const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+            const link = document.createElement('a');
+            link.download = 'qrcode.svg';
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // Copy to clipboard
+        async function copyToClipboard() {
+            if (!qrGenerated) return;
+            const canvas = document.querySelector('#qr-preview canvas');
+            const btn = document.getElementById('copy-btn');
+
+            try {
+                let blob;
+                if (canvas) {
+                    blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                } else {
+                    const img = document.querySelector('#qr-preview img');
+                    if (!img) return;
+                    const tempCanvas = document.createElement('canvas');
+                    const size = parseInt(document.getElementById('size-slider').value);
+                    tempCanvas.width = img.naturalWidth || size;
+                    tempCanvas.height = img.naturalHeight || size;
+                    const ctx = tempCanvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    blob = await new Promise(resolve => tempCanvas.toBlob(resolve, 'image/png'));
+                }
+
+                if (blob) {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Copied!';
+                    btn.classList.add('bg-green-100', 'text-green-700');
+                    btn.classList.remove('bg-gray-100', 'text-gray-700');
+                    setTimeout(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.classList.remove('bg-green-100', 'text-green-700');
+                        btn.classList.add('bg-gray-100', 'text-gray-700');
+                    }, 2000);
+                }
+            } catch (e) {
+                console.error('Copy failed:', e);
+                // Fallback: copy data URL
+                try {
+                    const dataUrl = canvas ? canvas.toDataURL('image/png') : document.querySelector('#qr-preview img')?.src;
+                    if (dataUrl) {
+                        await navigator.clipboard.writeText(dataUrl);
+                        const originalHTML = btn.innerHTML;
+                        btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Copied as URL!';
+                        setTimeout(() => { btn.innerHTML = originalHTML; }, 2000);
+                    }
+                } catch (e2) {
+                    console.error('Fallback copy failed:', e2);
+                }
+            }
+        }
+
+        // Event listeners
+        document.getElementById('input-url').addEventListener('input', scheduleUpdate);
+        document.getElementById('input-text').addEventListener('input', scheduleUpdate);
+        document.getElementById('input-wifi-ssid').addEventListener('input', scheduleUpdate);
+        document.getElementById('input-wifi-password').addEventListener('input', scheduleUpdate);
+        document.getElementById('input-wifi-encryption').addEventListener('change', scheduleUpdate);
+        document.getElementById('input-email-address').addEventListener('input', scheduleUpdate);
+        document.getElementById('input-email-subject').addEventListener('input', scheduleUpdate);
+        document.getElementById('input-email-body').addEventListener('input', scheduleUpdate);
+
+        document.getElementById('fg-color').addEventListener('input', function () {
+            document.getElementById('fg-color-label').textContent = this.value;
+            scheduleUpdate();
+        });
+
+        document.getElementById('bg-color').addEventListener('input', function () {
+            document.getElementById('bg-color-label').textContent = this.value;
+            scheduleUpdate();
+        });
+
+        document.getElementById('size-slider').addEventListener('input', function () {
+            document.getElementById('size-label').textContent = this.value;
+            scheduleUpdate();
+        });
+
+        // Generate initial QR code
+        window.addEventListener('DOMContentLoaded', function () {
+            setTimeout(generateQR, 300);
+        });
+    </script>
+</body>
+</html>

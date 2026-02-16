@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Compressor - Compress Images Online Free</title>
+    <meta name="description" content="Compress PNG, JPG, and WebP images in your browser. Resize, convert formats, and reduce file size. Free, no upload to servers.">
+    <meta name="keywords" content="image compressor, compress images, reduce file size, png compressor, jpg compressor, webp compressor, online image compression">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Image Compressor - Compress Images Online Free">
+    <meta property="og:description" content="Compress PNG, JPG, and WebP images in your browser. Resize, convert formats, and reduce file size. Free, no upload to servers.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Image Compressor - Compress Images Online Free">
+    <meta name="twitter:description" content="Compress PNG, JPG, and WebP images in your browser. Resize, convert formats, and reduce file size. Free, no upload to servers.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9874;</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .drop-zone.drag-over { border-color: #4f46e5; background-color: #eef2ff; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold hover:text-indigo-100 transition-colors">Utility Tools</a>
+            <span class="text-sm font-medium text-indigo-100">Image Compressor</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Image Compressor</h1>
+            <p class="text-gray-600">Compress PNG, JPG, and WebP images directly in your browser. No uploads to any server.</p>
+        </div>
+
+        <!-- Upload Zone -->
+        <div id="dropZone" class="drop-zone bg-white rounded-xl shadow-sm border-2 border-dashed border-gray-300 p-12 text-center cursor-pointer hover:border-indigo-400 hover:bg-gray-50 transition-all mb-8">
+            <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M24 4v28m0 0l-8-8m8 8l8-8M8 36v4a4 4 0 004 4h24a4 4 0 004-4v-4"/>
+            </svg>
+            <p class="text-lg font-medium text-gray-700 mb-1">Drop images here or click to browse</p>
+            <p class="text-sm text-gray-500">Supports PNG, JPG, WebP, GIF</p>
+            <input type="file" id="fileInput" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+        </div>
+
+        <!-- Global Controls -->
+        <div id="controlsSection" class="hidden mb-8">
+            <div class="bg-white rounded-xl shadow-sm border p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Compression Settings</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Quality -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            Quality: <span id="qualityValue" class="text-indigo-600 font-semibold">80</span>%
+                        </label>
+                        <input type="range" id="qualitySlider" min="1" max="100" value="80" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                        <div class="flex justify-between text-xs text-gray-400 mt-1"><span>1</span><span>100</span></div>
+                    </div>
+                    <!-- Max Width -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Width (px)</label>
+                        <input type="number" id="maxWidth" placeholder="Auto" min="1" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                    <!-- Max Height -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Height (px)</label>
+                        <input type="number" id="maxHeight" placeholder="Auto" min="1" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                    <!-- Output Format -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Output Format</label>
+                        <select id="outputFormat" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                            <option value="original">Original</option>
+                            <option value="image/jpeg">JPEG</option>
+                            <option value="image/png">PNG</option>
+                            <option value="image/webp">WebP</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <button id="compressAllBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Compress All Images
+                    </button>
+                    <button id="clearAllBtn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image List -->
+        <div id="imageList" class="space-y-6"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-5xl mx-auto px-4 py-6">
+            <div class="flex flex-wrap gap-2 justify-center">
+                <a href="/json-formatter/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">JSON Formatter</a>
+                <span class="text-gray-300">|</span>
+                <a href="/pdf-merger/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">PDF Merger</a>
+                <span class="text-gray-300">|</span>
+                <a href="/qr-generator/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">QR Generator</a>
+                <span class="text-gray-300">|</span>
+                <a href="/image-compressor/" class="text-sm text-indigo-600 font-medium">Image Compressor</a>
+                <span class="text-gray-300">|</span>
+                <a href="/gradient-generator/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Gradient Generator</a>
+                <span class="text-gray-300">|</span>
+                <a href="/base64-tool/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Base64 Tool</a>
+                <span class="text-gray-300">|</span>
+                <a href="/word-counter/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Word Counter</a>
+                <span class="text-gray-300">|</span>
+                <a href="/screenshot-beautifier/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Screenshot Beautifier</a>
+                <span class="text-gray-300">|</span>
+                <a href="/uuid-generator/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">UUID Generator</a>
+                <span class="text-gray-300">|</span>
+                <a href="/invoice-generator/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Invoice Generator</a>
+            </div>
+            <p class="text-center text-xs text-gray-400 mt-4">All processing happens in your browser. No data is sent to any server.</p>
+        </div>
+    </footer>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const controlsSection = document.getElementById('controlsSection');
+        const imageList = document.getElementById('imageList');
+        const qualitySlider = document.getElementById('qualitySlider');
+        const qualityValue = document.getElementById('qualityValue');
+        const compressAllBtn = document.getElementById('compressAllBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+
+        let imageItems = [];
+        let itemCounter = 0;
+
+        // Quality slider display
+        qualitySlider.addEventListener('input', () => {
+            qualityValue.textContent = qualitySlider.value;
+        });
+
+        // Drop zone events
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            if (files.length) handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length) handleFiles(files);
+            fileInput.value = '';
+        });
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function handleFiles(files) {
+            controlsSection.classList.remove('hidden');
+            files.forEach(file => {
+                const id = ++itemCounter;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const item = {
+                            id,
+                            file,
+                            img,
+                            originalUrl: e.target.result,
+                            width: img.naturalWidth,
+                            height: img.naturalHeight,
+                            compressed: false,
+                            compressedBlob: null,
+                            compressedUrl: null
+                        };
+                        imageItems.push(item);
+                        renderItem(item);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderItem(item) {
+            const card = document.createElement('div');
+            card.id = `item-${item.id}`;
+            card.className = 'bg-white rounded-xl shadow-sm border p-6';
+            card.innerHTML = `
+                <div class="flex items-start justify-between mb-4">
+                    <div>
+                        <h3 class="font-semibold text-gray-900 text-sm truncate max-w-xs">${item.file.name}</h3>
+                        <p class="text-sm text-gray-500">${item.width} x ${item.height} &middot; ${formatSize(item.file.size)} &middot; ${item.file.type.split('/')[1].toUpperCase()}</p>
+                    </div>
+                    <button onclick="removeItem(${item.id})" class="text-gray-400 hover:text-red-500 transition-colors p-1" title="Remove">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Original</p>
+                        <div class="bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center" style="min-height:160px;">
+                            <img src="${item.originalUrl}" class="max-w-full max-h-64 object-contain" alt="Original">
+                        </div>
+                    </div>
+                    <div id="preview-${item.id}">
+                        <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Compressed</p>
+                        <div class="bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center text-gray-400 text-sm" style="min-height:160px;">
+                            Click "Compress" to see result
+                        </div>
+                    </div>
+                </div>
+                <div id="result-${item.id}" class="hidden mb-4">
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <p id="result-text-${item.id}" class="text-sm font-medium text-green-800"></p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="compressItem(${item.id})" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+                        Compress
+                    </button>
+                    <button id="download-${item.id}" onclick="downloadItem(${item.id})" class="hidden bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+                        Download
+                    </button>
+                </div>
+            `;
+            imageList.appendChild(card);
+        }
+
+        function removeItem(id) {
+            const idx = imageItems.findIndex(i => i.id === id);
+            if (idx !== -1) {
+                if (imageItems[idx].compressedUrl) URL.revokeObjectURL(imageItems[idx].compressedUrl);
+                imageItems.splice(idx, 1);
+            }
+            const el = document.getElementById(`item-${id}`);
+            if (el) el.remove();
+            if (imageItems.length === 0) controlsSection.classList.add('hidden');
+        }
+
+        function getOutputMime(item) {
+            const fmt = document.getElementById('outputFormat').value;
+            if (fmt === 'original') return item.file.type === 'image/gif' ? 'image/png' : item.file.type;
+            return fmt;
+        }
+
+        function getOutputExtension(mime) {
+            const map = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+            return map[mime] || 'png';
+        }
+
+        function computeDimensions(item) {
+            let w = item.width;
+            let h = item.height;
+            const maxW = parseInt(document.getElementById('maxWidth').value) || 0;
+            const maxH = parseInt(document.getElementById('maxHeight').value) || 0;
+
+            if (maxW > 0 && w > maxW) {
+                h = Math.round(h * (maxW / w));
+                w = maxW;
+            }
+            if (maxH > 0 && h > maxH) {
+                w = Math.round(w * (maxH / h));
+                h = maxH;
+            }
+            return { w, h };
+        }
+
+        function compressItem(id) {
+            const item = imageItems.find(i => i.id === id);
+            if (!item) return;
+
+            const quality = parseInt(qualitySlider.value) / 100;
+            const mime = getOutputMime(item);
+            const { w, h } = computeDimensions(item);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(item.img, 0, 0, w, h);
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+
+                if (item.compressedUrl) URL.revokeObjectURL(item.compressedUrl);
+                item.compressedBlob = blob;
+                item.compressedUrl = URL.createObjectURL(blob);
+                item.compressed = true;
+
+                // Update preview
+                const previewEl = document.getElementById(`preview-${id}`);
+                previewEl.innerHTML = `
+                    <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Compressed</p>
+                    <div class="bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center" style="min-height:160px;">
+                        <img src="${item.compressedUrl}" class="max-w-full max-h-64 object-contain" alt="Compressed">
+                    </div>
+                `;
+
+                // Update result
+                const savings = ((1 - blob.size / item.file.size) * 100);
+                const resultEl = document.getElementById(`result-${id}`);
+                const resultText = document.getElementById(`result-text-${id}`);
+                resultEl.classList.remove('hidden');
+
+                if (savings > 0) {
+                    resultEl.querySelector('div').className = 'bg-green-50 border border-green-200 rounded-lg p-4';
+                    resultText.className = 'text-sm font-medium text-green-800';
+                    resultText.textContent = `Original: ${formatSize(item.file.size)} \u2192 Compressed: ${formatSize(blob.size)} (${savings.toFixed(1)}% smaller)`;
+                } else {
+                    resultEl.querySelector('div').className = 'bg-yellow-50 border border-yellow-200 rounded-lg p-4';
+                    resultText.className = 'text-sm font-medium text-yellow-800';
+                    resultText.textContent = `Original: ${formatSize(item.file.size)} \u2192 Compressed: ${formatSize(blob.size)} (file grew by ${Math.abs(savings).toFixed(1)}% \u2014 try lower quality or a different format)`;
+                }
+
+                // Show download
+                document.getElementById(`download-${id}`).classList.remove('hidden');
+            }, mime, mime === 'image/png' ? undefined : quality);
+        }
+
+        function downloadItem(id) {
+            const item = imageItems.find(i => i.id === id);
+            if (!item || !item.compressedUrl) return;
+            const ext = getOutputExtension(item.compressedBlob.type);
+            const baseName = item.file.name.replace(/\.[^.]+$/, '');
+            const a = document.createElement('a');
+            a.href = item.compressedUrl;
+            a.download = `${baseName}-compressed.${ext}`;
+            a.click();
+        }
+
+        // Compress all
+        compressAllBtn.addEventListener('click', () => {
+            imageItems.forEach(item => compressItem(item.id));
+        });
+
+        // Clear all
+        clearAllBtn.addEventListener('click', () => {
+            imageItems.forEach(item => {
+                if (item.compressedUrl) URL.revokeObjectURL(item.compressedUrl);
+            });
+            imageItems = [];
+            imageList.innerHTML = '';
+            controlsSection.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>

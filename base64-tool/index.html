@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Encode &amp; Decode - Free Online Tool</title>
+    <meta name="description" content="Encode or decode Base64 strings instantly. Support for text and file encoding. Free online tool.">
+    <meta name="keywords" content="base64, encode, decode, base64 encoder, base64 decoder, online tool, free tool">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Base64 Encode & Decode - Free Online Tool">
+    <meta property="og:description" content="Encode or decode Base64 strings instantly. Support for text and file encoding. Free online tool.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Base64 Encode & Decode - Free Online Tool">
+    <meta name="twitter:description" content="Encode or decode Base64 strings instantly. Support for text and file encoding.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9874;</text></svg>">
+    <link rel="canonical" href="/base64-tool/">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.2s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .toast { animation: toastIn 0.3s ease-out, toastOut 0.3s ease-in 1.7s forwards; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+        .drop-active { border-color: #4f46e5 !important; background-color: #eef2ff !important; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold hover:text-indigo-100 transition-colors">Utility Tools</a>
+            <span class="text-sm font-medium text-indigo-100">Base64 Tool</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl mx-auto px-4 py-8 w-full">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Base64 Encode &amp; Decode</h1>
+            <p class="text-gray-600">Encode or decode Base64 strings instantly. All processing happens in your browser.</p>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="bg-white rounded-xl shadow-sm border mb-6">
+            <div class="flex border-b">
+                <button id="tab-text" onclick="switchMode('text')" class="flex-1 py-3 px-6 text-sm font-medium text-indigo-600 border-b-2 border-indigo-600 transition-colors">
+                    Text Mode
+                </button>
+                <button id="tab-file" onclick="switchMode('file')" class="flex-1 py-3 px-6 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition-colors">
+                    File Mode
+                </button>
+            </div>
+
+            <!-- URL-Safe Toggle -->
+            <div class="px-6 pt-4 pb-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-gray-700">
+                    <input type="checkbox" id="url-safe-toggle" onchange="handleUrlSafeToggle()" class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <span>URL-safe Base64</span>
+                    <span class="text-gray-400 text-xs" title="Replaces + with - and / with _, removes padding =">(what's this?)</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Text Mode -->
+        <div id="mode-text" class="fade-in">
+            <!-- Auto-detect banner -->
+            <div id="auto-detect-banner" class="hidden mb-4 bg-indigo-50 border border-indigo-200 rounded-lg px-4 py-3 flex items-center justify-between">
+                <span class="text-sm text-indigo-700">This looks like Base64 encoded text.</span>
+                <button onclick="decodeInput()" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 underline">Decode it</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Input -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-sm font-medium text-gray-700">Input</label>
+                        <span id="input-count" class="text-xs text-gray-400">0 characters</span>
+                    </div>
+                    <textarea id="text-input" oninput="handleInputChange()" placeholder="Paste text to encode or Base64 to decode..."
+                        class="w-full h-48 border border-gray-300 rounded-lg p-3 text-sm font-mono resize-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"></textarea>
+                    <div class="mt-3 flex gap-2">
+                        <button onclick="clearAll()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (between on desktop, stacked on mobile) -->
+                <div class="hidden md:flex flex-col items-center justify-center gap-3 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style="display:none;">
+                </div>
+
+                <!-- Output -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-sm font-medium text-gray-700">Output</label>
+                        <span id="output-count" class="text-xs text-gray-400">0 characters</span>
+                    </div>
+                    <textarea id="text-output" readonly placeholder="Result will appear here..."
+                        class="w-full h-48 border border-gray-300 rounded-lg p-3 text-sm font-mono resize-none bg-gray-50 outline-none"></textarea>
+                    <div class="mt-3 flex gap-2">
+                        <button onclick="copyOutput()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+                            Copy Output
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Encode / Decode Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 my-6">
+                <button onclick="encodeInput()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors w-full sm:w-auto">
+                    Encode &rarr;
+                </button>
+                <button onclick="decodeInput()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors w-full sm:w-auto">
+                    &larr; Decode
+                </button>
+            </div>
+        </div>
+
+        <!-- File Mode -->
+        <div id="mode-file" class="hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Upload / Drop Zone -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-sm font-medium text-gray-700 mb-3">Encode File to Base64</h2>
+                    <div id="drop-zone" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-indigo-400 transition-colors"
+                         onclick="document.getElementById('file-input').click()"
+                         ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                        <input type="file" id="file-input" onchange="handleFileSelect(event)" class="hidden">
+                        <svg class="mx-auto h-12 w-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        <p class="text-sm text-gray-600 font-medium">Drag &amp; drop a file here, or click to browse</p>
+                        <p class="text-xs text-gray-400 mt-1">Any file type supported</p>
+                    </div>
+
+                    <!-- File Info -->
+                    <div id="file-info" class="hidden mt-4 p-3 bg-gray-50 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-800" id="file-name"></p>
+                                <p class="text-xs text-gray-500 mt-0.5">
+                                    Original: <span id="file-size-original"></span> | Encoded: <span id="file-size-encoded"></span>
+                                </p>
+                            </div>
+                            <button onclick="clearFile()" class="text-gray-400 hover:text-gray-600 text-lg">&times;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Output / Decode -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-sm font-medium text-gray-700 mb-3">Base64 Output</h2>
+                    <textarea id="file-base64-output" placeholder="Base64 encoded content will appear here... Or paste Base64 here to decode back to a file."
+                        class="w-full h-40 border border-gray-300 rounded-lg p-3 text-sm font-mono resize-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"></textarea>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button onclick="copyFileOutput()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+                            Copy
+                        </button>
+                        <button onclick="downloadDecodedFile()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+                            Download Decoded File
+                        </button>
+                    </div>
+                    <div class="mt-3">
+                        <label class="block text-xs text-gray-500 mb-1">Filename for download (optional):</label>
+                        <input type="text" id="decode-filename" placeholder="decoded-file.bin" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="mt-10 bg-white rounded-xl shadow-sm border p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">About Base64 Encoding</h2>
+            <p class="text-sm text-gray-600 leading-relaxed">
+                Base64 is a binary-to-text encoding scheme that represents binary data in an ASCII string format.
+                It is commonly used to encode data in email (MIME), embed images in HTML/CSS, and transmit data over
+                text-based protocols. URL-safe Base64 replaces <code class="bg-gray-100 px-1 rounded">+</code> with <code class="bg-gray-100 px-1 rounded">-</code>
+                and <code class="bg-gray-100 px-1 rounded">/</code> with <code class="bg-gray-100 px-1 rounded">_</code>, and removes padding <code class="bg-gray-100 px-1 rounded">=</code> characters.
+                All encoding and decoding on this page is done entirely in your browser -- no data is sent to any server.
+            </p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-5xl mx-auto px-4 py-6">
+            <p class="text-xs text-gray-500 mb-3 font-medium">All Tools</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="/json-formatter/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">JSON Formatter</a>
+                <a href="/pdf-merger/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">PDF Merger</a>
+                <a href="/qr-generator/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">QR Generator</a>
+                <a href="/image-compressor/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Image Compressor</a>
+                <a href="/gradient-generator/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Gradient Generator</a>
+                <a href="/base64-tool/" class="text-xs text-indigo-600 font-medium bg-indigo-50 px-3 py-1.5 rounded-md">Base64 Tool</a>
+                <a href="/word-counter/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Word Counter</a>
+                <a href="/screenshot-beautifier/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Screenshot Beautifier</a>
+                <a href="/uuid-generator/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">UUID Generator</a>
+                <a href="/invoice-generator/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Invoice Generator</a>
+            </div>
+            <p class="text-xs text-gray-400 mt-4">All tools run entirely in your browser. No data is sent to any server.</p>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 bg-gray-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg toast"></div>
+
+    <script>
+        // --- State ---
+        let currentMode = 'text';
+
+        // --- Mode Switching ---
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('mode-text').classList.toggle('hidden', mode !== 'text');
+            document.getElementById('mode-file').classList.toggle('hidden', mode !== 'file');
+            document.getElementById('tab-text').classList.toggle('text-indigo-600', mode === 'text');
+            document.getElementById('tab-text').classList.toggle('border-indigo-600', mode === 'text');
+            document.getElementById('tab-text').classList.toggle('text-gray-500', mode !== 'text');
+            document.getElementById('tab-text').classList.toggle('border-transparent', mode !== 'text');
+            document.getElementById('tab-file').classList.toggle('text-indigo-600', mode === 'file');
+            document.getElementById('tab-file').classList.toggle('border-indigo-600', mode === 'file');
+            document.getElementById('tab-file').classList.toggle('text-gray-500', mode !== 'file');
+            document.getElementById('tab-file').classList.toggle('border-transparent', mode !== 'file');
+        }
+
+        // --- Toast ---
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 2000);
+        }
+
+        // --- URL-safe helpers ---
+        function isUrlSafe() {
+            return document.getElementById('url-safe-toggle').checked;
+        }
+
+        function toUrlSafe(b64) {
+            return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function fromUrlSafe(b64) {
+            let s = b64.replace(/-/g, '+').replace(/_/g, '/');
+            while (s.length % 4 !== 0) s += '=';
+            return s;
+        }
+
+        function handleUrlSafeToggle() {
+            // If there's already output, re-process
+            const output = document.getElementById('text-output').value;
+            if (output && document.getElementById('text-input').value) {
+                // Don't auto-reprocess, just inform
+            }
+        }
+
+        // --- Base64 Detection ---
+        function looksLikeBase64(str) {
+            if (!str || str.length < 4) return false;
+            const trimmed = str.trim();
+            // Standard base64
+            if (/^[A-Za-z0-9+/]+=*$/.test(trimmed) && trimmed.length % 4 === 0 && trimmed.length >= 8) return true;
+            // URL-safe base64
+            if (/^[A-Za-z0-9\-_]+$/.test(trimmed) && trimmed.length >= 8) return true;
+            return false;
+        }
+
+        // --- Text Mode ---
+        function handleInputChange() {
+            const input = document.getElementById('text-input').value;
+            document.getElementById('input-count').textContent = input.length + ' character' + (input.length !== 1 ? 's' : '');
+            // Auto-detect
+            const banner = document.getElementById('auto-detect-banner');
+            if (looksLikeBase64(input) && input.length >= 12) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function updateOutputCount() {
+            const output = document.getElementById('text-output').value;
+            document.getElementById('output-count').textContent = output.length + ' character' + (output.length !== 1 ? 's' : '');
+        }
+
+        function encodeInput() {
+            const input = document.getElementById('text-input').value;
+            if (!input) { showToast('Please enter some text to encode'); return; }
+            try {
+                // Handle Unicode by encoding to UTF-8 first
+                const utf8Bytes = new TextEncoder().encode(input);
+                let binary = '';
+                utf8Bytes.forEach(b => binary += String.fromCharCode(b));
+                let encoded = btoa(binary);
+                if (isUrlSafe()) encoded = toUrlSafe(encoded);
+                document.getElementById('text-output').value = encoded;
+                updateOutputCount();
+                showToast('Encoded successfully');
+            } catch (e) {
+                showToast('Encoding error: ' + e.message);
+            }
+        }
+
+        function decodeInput() {
+            const input = document.getElementById('text-input').value;
+            if (!input) { showToast('Please enter Base64 text to decode'); return; }
+            try {
+                let b64 = input.trim();
+                // Auto-detect URL-safe
+                if (/[_-]/.test(b64)) b64 = fromUrlSafe(b64);
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                const decoded = new TextDecoder().decode(bytes);
+                document.getElementById('text-output').value = decoded;
+                updateOutputCount();
+                document.getElementById('auto-detect-banner').classList.add('hidden');
+                showToast('Decoded successfully');
+            } catch (e) {
+                showToast('Decoding error: Invalid Base64 string');
+            }
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('text-output').value;
+            if (!output) { showToast('Nothing to copy'); return; }
+            navigator.clipboard.writeText(output).then(() => showToast('Copied to clipboard'));
+        }
+
+        function clearAll() {
+            document.getElementById('text-input').value = '';
+            document.getElementById('text-output').value = '';
+            document.getElementById('input-count').textContent = '0 characters';
+            document.getElementById('output-count').textContent = '0 characters';
+            document.getElementById('auto-detect-banner').classList.add('hidden');
+        }
+
+        // --- File Mode ---
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('drop-zone').classList.add('drop-active');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('drop-zone').classList.remove('drop-active');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('drop-zone').classList.remove('drop-active');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) processFile(files[0]);
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) processFile(files[0]);
+        }
+
+        function processFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                let result = e.target.result;
+                // result is a data URL like "data:mime;base64,XXXX"
+                let b64 = result.split(',')[1] || result;
+                if (isUrlSafe()) b64 = toUrlSafe(b64);
+
+                document.getElementById('file-base64-output').value = b64;
+                document.getElementById('file-name').textContent = file.name;
+                document.getElementById('file-size-original').textContent = formatSize(file.size);
+                document.getElementById('file-size-encoded').textContent = formatSize(b64.length);
+                document.getElementById('file-info').classList.remove('hidden');
+                document.getElementById('decode-filename').value = file.name;
+                showToast('File encoded successfully');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function copyFileOutput() {
+            const output = document.getElementById('file-base64-output').value;
+            if (!output) { showToast('Nothing to copy'); return; }
+            navigator.clipboard.writeText(output).then(() => showToast('Copied to clipboard'));
+        }
+
+        function clearFile() {
+            document.getElementById('file-input').value = '';
+            document.getElementById('file-base64-output').value = '';
+            document.getElementById('file-info').classList.add('hidden');
+            document.getElementById('decode-filename').value = '';
+        }
+
+        function downloadDecodedFile() {
+            const b64Input = document.getElementById('file-base64-output').value.trim();
+            if (!b64Input) { showToast('Please paste Base64 content first'); return; }
+            try {
+                let b64 = b64Input;
+                if (/[_-]/.test(b64)) b64 = fromUrlSafe(b64);
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                const blob = new Blob([bytes]);
+                const filename = document.getElementById('decode-filename').value.trim() || 'decoded-file.bin';
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('File downloaded');
+            } catch (e) {
+                showToast('Decoding error: Invalid Base64 content');
+            }
+        }
+    </script>
+</body>
+</html>

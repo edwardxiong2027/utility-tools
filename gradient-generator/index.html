@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Gradient Generator - Free Online Tool</title>
+    <meta name="description" content="Create beautiful CSS gradients with a visual editor. Linear, radial, and conic gradients. Copy CSS code instantly.">
+    <meta name="keywords" content="CSS gradient generator, linear gradient, radial gradient, conic gradient, CSS tool, gradient maker">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="CSS Gradient Generator - Free Online Tool">
+    <meta property="og:description" content="Create beautiful CSS gradients with a visual editor. Linear, radial, and conic gradients. Copy CSS code instantly.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="CSS Gradient Generator - Free Online Tool">
+    <meta name="twitter:description" content="Create beautiful CSS gradients with a visual editor. Linear, radial, and conic gradients. Copy CSS code instantly.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9874;</text></svg>">
+    <link rel="canonical" href="/gradient-generator/">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold hover:text-indigo-100 transition-colors">Utility Tools</a>
+            <span class="text-sm font-medium text-indigo-100">Gradient Generator</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">CSS Gradient Generator</h1>
+            <p class="text-gray-600">Create beautiful CSS gradients visually. Choose from linear, radial, or conic gradients, customize color stops, and copy the CSS.</p>
+        </div>
+
+        <!-- Gradient Preview (Hero) -->
+        <div id="gradient-preview" class="w-full rounded-xl shadow-sm border" style="min-height: 320px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+
+        <!-- Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+
+            <!-- Left: Type & Direction Controls -->
+            <div class="space-y-6">
+                <!-- Gradient Type -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Gradient Type</h2>
+                    <div class="flex gap-2 bg-gray-100 rounded-lg p-1">
+                        <button onclick="setGradientType('linear')" id="type-linear" class="type-btn flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-colors bg-white text-indigo-600 shadow-sm">Linear</button>
+                        <button onclick="setGradientType('radial')" id="type-radial" class="type-btn flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-colors text-gray-600 hover:text-gray-900">Radial</button>
+                        <button onclick="setGradientType('conic')" id="type-conic" class="type-btn flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-colors text-gray-600 hover:text-gray-900">Conic</button>
+                    </div>
+
+                    <!-- Linear Controls -->
+                    <div id="controls-linear" class="mt-5">
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Angle: <span id="angle-label">135</span>&deg;</label>
+                        <div class="flex items-center gap-3">
+                            <input type="range" id="angle-slider" min="0" max="360" value="135" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                            <input type="number" id="angle-input" min="0" max="360" value="135" class="w-20 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 text-center focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Radial Controls -->
+                    <div id="controls-radial" class="mt-5 hidden">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Shape</label>
+                                <div class="flex gap-2">
+                                    <button onclick="setRadialShape('circle')" id="shape-circle" class="shape-btn flex-1 py-2 px-4 rounded-lg text-sm font-medium border transition-colors bg-indigo-600 text-white border-indigo-600">Circle</button>
+                                    <button onclick="setRadialShape('ellipse')" id="shape-ellipse" class="shape-btn flex-1 py-2 px-4 rounded-lg text-sm font-medium border transition-colors bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200">Ellipse</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Position</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="setRadialPosition('center')" id="pos-center" class="pos-btn py-2 px-3 rounded-lg text-sm font-medium border transition-colors bg-indigo-600 text-white border-indigo-600">Center</button>
+                                    <button onclick="setRadialPosition('top')" id="pos-top" class="pos-btn py-2 px-3 rounded-lg text-sm font-medium border transition-colors bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200">Top</button>
+                                    <button onclick="setRadialPosition('bottom')" id="pos-bottom" class="pos-btn py-2 px-3 rounded-lg text-sm font-medium border transition-colors bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200">Bottom</button>
+                                    <button onclick="setRadialPosition('left')" id="pos-left" class="pos-btn py-2 px-3 rounded-lg text-sm font-medium border transition-colors bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200">Left</button>
+                                    <button onclick="setRadialPosition('right')" id="pos-right" class="pos-btn py-2 px-3 rounded-lg text-sm font-medium border transition-colors bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200">Right</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conic Controls -->
+                    <div id="controls-conic" class="mt-5 hidden">
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Angle Offset: <span id="conic-angle-label">0</span>&deg;</label>
+                        <div class="flex items-center gap-3">
+                            <input type="range" id="conic-angle-slider" min="0" max="360" value="0" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                            <input type="number" id="conic-angle-input" min="0" max="360" value="0" class="w-20 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 text-center focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preset Gradients -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900">Presets</h2>
+                        <button onclick="randomGradient()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors text-sm flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            Random
+                        </button>
+                    </div>
+                    <div id="presets-grid" class="grid grid-cols-5 gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Right: Color Stops & CSS Output -->
+            <div class="space-y-6">
+                <!-- Color Stops -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900">Color Stops</h2>
+                        <button onclick="addColorStop()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            Add Stop
+                        </button>
+                    </div>
+                    <div id="color-stops-list" class="space-y-3"></div>
+                </div>
+
+                <!-- CSS Output -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900">CSS Code</h2>
+                        <button onclick="copyCSS()" id="copy-css-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                            Copy CSS
+                        </button>
+                    </div>
+                    <pre id="css-output" class="bg-gray-900 text-green-400 rounded-lg p-4 text-sm font-mono overflow-x-auto whitespace-pre-wrap"></pre>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-5xl mx-auto px-4 py-8">
+            <p class="text-sm text-gray-500 mb-4">Free online utility tools - no sign-up required.</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="/json-formatter/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">JSON Formatter</a>
+                <a href="/pdf-merger/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">PDF Merger</a>
+                <a href="/qr-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">QR Generator</a>
+                <a href="/image-compressor/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Image Compressor</a>
+                <a href="/gradient-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors font-medium">Gradient Generator</a>
+                <a href="/base64-tool/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Base64 Tool</a>
+                <a href="/word-counter/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Word Counter</a>
+                <a href="/screenshot-beautifier/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Screenshot Beautifier</a>
+                <a href="/uuid-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">UUID Generator</a>
+                <a href="/invoice-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">Invoice Generator</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===== State =====
+        let gradientType = 'linear';
+        let linearAngle = 135;
+        let radialShape = 'circle';
+        let radialPosition = 'center';
+        let conicAngle = 0;
+        let colorStops = [
+            { color: '#667eea', position: 0 },
+            { color: '#764ba2', position: 100 }
+        ];
+
+        // ===== Preset Gradients =====
+        const presets = [
+            { name: 'Sunset', stops: [{ color: '#fa709a', position: 0 }, { color: '#fee140', position: 100 }] },
+            { name: 'Ocean', stops: [{ color: '#667eea', position: 0 }, { color: '#764ba2', position: 100 }] },
+            { name: 'Forest', stops: [{ color: '#11998e', position: 0 }, { color: '#38ef7d', position: 100 }] },
+            { name: 'Berry', stops: [{ color: '#8e2de2', position: 0 }, { color: '#4a00e0', position: 100 }] },
+            { name: 'Fire', stops: [{ color: '#f12711', position: 0 }, { color: '#f5af19', position: 100 }] },
+            { name: 'Sky', stops: [{ color: '#56ccf2', position: 0 }, { color: '#2f80ed', position: 100 }] },
+            { name: 'Lavender', stops: [{ color: '#c471f5', position: 0 }, { color: '#fa71cd', position: 100 }] },
+            { name: 'Mint', stops: [{ color: '#00b09b', position: 0 }, { color: '#96c93d', position: 100 }] },
+            { name: 'Peach', stops: [{ color: '#ffecd2', position: 0 }, { color: '#fcb69f', position: 100 }] },
+            { name: 'Aurora', stops: [{ color: '#a18cd1', position: 0 }, { color: '#fbc2eb', position: 50 }, { color: '#a6c1ee', position: 100 }] }
+        ];
+
+        // ===== Initialization =====
+        function init() {
+            renderPresets();
+            renderColorStops();
+            updateGradient();
+        }
+
+        // ===== Gradient Type =====
+        function setGradientType(type) {
+            gradientType = type;
+            document.querySelectorAll('.type-btn').forEach(b => {
+                b.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                b.classList.add('text-gray-600', 'hover:text-gray-900');
+            });
+            const activeBtn = document.getElementById('type-' + type);
+            activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+            activeBtn.classList.remove('text-gray-600', 'hover:text-gray-900');
+
+            document.getElementById('controls-linear').classList.toggle('hidden', type !== 'linear');
+            document.getElementById('controls-radial').classList.toggle('hidden', type !== 'radial');
+            document.getElementById('controls-conic').classList.toggle('hidden', type !== 'conic');
+
+            updateGradient();
+        }
+
+        // ===== Radial Controls =====
+        function setRadialShape(shape) {
+            radialShape = shape;
+            document.querySelectorAll('.shape-btn').forEach(b => {
+                b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                b.classList.add('bg-gray-100', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-200');
+            });
+            const btn = document.getElementById('shape-' + shape);
+            btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+            btn.classList.remove('bg-gray-100', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-200');
+            updateGradient();
+        }
+
+        function setRadialPosition(pos) {
+            radialPosition = pos;
+            document.querySelectorAll('.pos-btn').forEach(b => {
+                b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                b.classList.add('bg-gray-100', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-200');
+            });
+            const btn = document.getElementById('pos-' + pos);
+            btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+            btn.classList.remove('bg-gray-100', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-200');
+            updateGradient();
+        }
+
+        // ===== Color Stops =====
+        function renderColorStops() {
+            const list = document.getElementById('color-stops-list');
+            list.innerHTML = '';
+            colorStops.forEach((stop, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3';
+                row.innerHTML = `
+                    <input type="color" value="${stop.color}" onchange="updateStopColor(${index}, this.value)" class="w-10 h-10 rounded cursor-pointer border border-gray-300 flex-shrink-0">
+                    <span class="text-sm font-mono text-gray-500 w-16 flex-shrink-0">${stop.color}</span>
+                    <div class="flex-1 flex items-center gap-2">
+                        <input type="range" min="0" max="100" value="${stop.position}" oninput="updateStopPosition(${index}, this.value)" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                        <input type="number" min="0" max="100" value="${stop.position}" onchange="updateStopPosition(${index}, this.value)" class="w-16 border border-gray-300 rounded-lg px-2 py-1.5 text-sm text-gray-900 text-center focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        <span class="text-xs text-gray-400">%</span>
+                    </div>
+                    <button onclick="removeColorStop(${index})" class="flex-shrink-0 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors ${colorStops.length <= 2 ? 'opacity-30 cursor-not-allowed' : ''}" ${colorStops.length <= 2 ? 'disabled' : ''}>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function updateStopColor(index, color) {
+            colorStops[index].color = color;
+            renderColorStops();
+            updateGradient();
+        }
+
+        function updateStopPosition(index, pos) {
+            pos = Math.max(0, Math.min(100, parseInt(pos) || 0));
+            colorStops[index].position = pos;
+            renderColorStops();
+            updateGradient();
+        }
+
+        function removeColorStop(index) {
+            if (colorStops.length <= 2) return;
+            colorStops.splice(index, 1);
+            renderColorStops();
+            updateGradient();
+        }
+
+        function addColorStop() {
+            // Pick a position between the last two stops or at the end
+            const lastPos = colorStops[colorStops.length - 1].position;
+            const secondLastPos = colorStops.length >= 2 ? colorStops[colorStops.length - 2].position : 0;
+            const newPos = Math.min(100, Math.round((lastPos + secondLastPos) / 2));
+
+            // Generate a random color
+            const hue = Math.floor(Math.random() * 360);
+            const newColor = hslToHex(hue, 70, 60);
+
+            colorStops.push({ color: newColor, position: newPos });
+            colorStops.sort((a, b) => a.position - b.position);
+            renderColorStops();
+            updateGradient();
+        }
+
+        // ===== Generate CSS =====
+        function buildGradientCSS() {
+            const stops = colorStops
+                .slice()
+                .sort((a, b) => a.position - b.position)
+                .map(s => `${s.color} ${s.position}%`)
+                .join(', ');
+
+            switch (gradientType) {
+                case 'linear':
+                    return `linear-gradient(${linearAngle}deg, ${stops})`;
+                case 'radial':
+                    return `radial-gradient(${radialShape} at ${radialPosition}, ${stops})`;
+                case 'conic':
+                    return `conic-gradient(from ${conicAngle}deg, ${stops})`;
+                default:
+                    return `linear-gradient(${linearAngle}deg, ${stops})`;
+            }
+        }
+
+        function updateGradient() {
+            const css = buildGradientCSS();
+            document.getElementById('gradient-preview').style.background = css;
+            document.getElementById('css-output').textContent = `background: ${css};`;
+        }
+
+        // ===== Copy CSS =====
+        async function copyCSS() {
+            const css = `background: ${buildGradientCSS()};`;
+            const btn = document.getElementById('copy-css-btn');
+            try {
+                await navigator.clipboard.writeText(css);
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Copied!';
+                btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                btn.classList.add('bg-green-600', 'hover:bg-green-700');
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                }, 2000);
+            } catch (e) {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = css;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Copied!';
+                setTimeout(() => { btn.innerHTML = originalHTML; }, 2000);
+            }
+        }
+
+        // ===== Presets =====
+        function renderPresets() {
+            const grid = document.getElementById('presets-grid');
+            grid.innerHTML = '';
+            presets.forEach((preset, i) => {
+                const stops = preset.stops.map(s => `${s.color} ${s.position}%`).join(', ');
+                const bg = `linear-gradient(135deg, ${stops})`;
+                const swatch = document.createElement('button');
+                swatch.className = 'rounded-lg border border-gray-200 hover:border-indigo-400 hover:shadow-md transition-all aspect-square relative group';
+                swatch.style.background = bg;
+                swatch.title = preset.name;
+                swatch.onclick = () => loadPreset(i);
+                swatch.innerHTML = `<span class="absolute inset-x-0 bottom-0 bg-black/50 text-white text-[10px] font-medium py-0.5 rounded-b-lg opacity-0 group-hover:opacity-100 transition-opacity text-center">${preset.name}</span>`;
+                grid.appendChild(swatch);
+            });
+        }
+
+        function loadPreset(index) {
+            const preset = presets[index];
+            colorStops = preset.stops.map(s => ({ ...s }));
+            gradientType = 'linear';
+            linearAngle = 135;
+            document.getElementById('angle-slider').value = 135;
+            document.getElementById('angle-input').value = 135;
+            document.getElementById('angle-label').textContent = '135';
+            setGradientType('linear');
+            renderColorStops();
+            updateGradient();
+        }
+
+        // ===== Random Gradient =====
+        function randomGradient() {
+            const numStops = 2 + Math.floor(Math.random() * 2); // 2-3 stops
+            colorStops = [];
+            for (let i = 0; i < numStops; i++) {
+                const hue = Math.floor(Math.random() * 360);
+                const sat = 50 + Math.floor(Math.random() * 40);
+                const light = 40 + Math.floor(Math.random() * 30);
+                colorStops.push({
+                    color: hslToHex(hue, sat, light),
+                    position: Math.round((i / (numStops - 1)) * 100)
+                });
+            }
+            linearAngle = Math.floor(Math.random() * 360);
+            document.getElementById('angle-slider').value = linearAngle;
+            document.getElementById('angle-input').value = linearAngle;
+            document.getElementById('angle-label').textContent = linearAngle;
+            renderColorStops();
+            updateGradient();
+        }
+
+        // ===== Utility: HSL to Hex =====
+        function hslToHex(h, s, l) {
+            s /= 100;
+            l /= 100;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => {
+                const k = (n + h / 30) % 12;
+                const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color).toString(16).padStart(2, '0');
+            };
+            return `#${f(0)}${f(8)}${f(4)}`;
+        }
+
+        // ===== Event Listeners =====
+
+        // Linear angle
+        document.getElementById('angle-slider').addEventListener('input', function () {
+            linearAngle = parseInt(this.value);
+            document.getElementById('angle-input').value = linearAngle;
+            document.getElementById('angle-label').textContent = linearAngle;
+            updateGradient();
+        });
+        document.getElementById('angle-input').addEventListener('input', function () {
+            let val = parseInt(this.value) || 0;
+            val = Math.max(0, Math.min(360, val));
+            linearAngle = val;
+            document.getElementById('angle-slider').value = val;
+            document.getElementById('angle-label').textContent = val;
+            updateGradient();
+        });
+
+        // Conic angle
+        document.getElementById('conic-angle-slider').addEventListener('input', function () {
+            conicAngle = parseInt(this.value);
+            document.getElementById('conic-angle-input').value = conicAngle;
+            document.getElementById('conic-angle-label').textContent = conicAngle;
+            updateGradient();
+        });
+        document.getElementById('conic-angle-input').addEventListener('input', function () {
+            let val = parseInt(this.value) || 0;
+            val = Math.max(0, Math.min(360, val));
+            conicAngle = val;
+            document.getElementById('conic-angle-slider').value = val;
+            document.getElementById('conic-angle-label').textContent = val;
+            updateGradient();
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

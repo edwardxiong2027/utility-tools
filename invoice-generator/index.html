@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Invoice Generator - Create & Download PDF Invoices</title>
+    <meta name="description" content="Create professional invoices online for free. Add line items, tax, and download as PDF. No signup required.">
+    <meta name="keywords" content="invoice generator, free invoice, create invoice, pdf invoice, online invoice maker">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Free Invoice Generator - Create & Download PDF Invoices">
+    <meta property="og:description" content="Create professional invoices online for free. Add line items, tax, and download as PDF. No signup required.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free Invoice Generator - Create & Download PDF Invoices">
+    <meta name="twitter:description" content="Create professional invoices online for free. Add line items, tax, and download as PDF. No signup required.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9874;</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+    <style>
+        .preview-paper {
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.08);
+            aspect-ratio: 8.5/11;
+            overflow-y: auto;
+        }
+        @media print { body * { visibility: hidden; } #preview { visibility: visible; position: absolute; left: 0; top: 0; } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold hover:text-indigo-100 transition-colors">Utility Tools</a>
+            <span class="text-sm font-medium text-indigo-100">Invoice Generator</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Invoice Generator</h1>
+            <p class="text-gray-600">Create professional invoices and download as PDF. Everything stays in your browser.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- LEFT: Form -->
+            <div class="space-y-6">
+                <!-- Invoice Header -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Invoice Details</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Invoice Number</label>
+                            <input type="text" id="invoiceNumber" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="INV-001">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Invoice Date</label>
+                            <input type="date" id="invoiceDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
+                            <input type="date" id="dueDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Currency</label>
+                        <select id="currency" class="w-full sm:w-48 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (&euro;)</option>
+                            <option value="GBP">GBP (&pound;)</option>
+                            <option value="JPY">JPY (&yen;)</option>
+                            <option value="CAD">CAD (C$)</option>
+                            <option value="AUD">AUD (A$)</option>
+                            <option value="INR">INR (&8377;)</option>
+                            <option value="CHF">CHF (Fr)</option>
+                            <option value="CNY">CNY (&yen;)</option>
+                            <option value="BRL">BRL (R$)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- From Section -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">From (Your Details)</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Business Name</label>
+                            <input type="text" id="fromName" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Your Business Name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                            <textarea id="fromAddress" rows="2" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-none" placeholder="Street, City, State, ZIP"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                <input type="email" id="fromEmail" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="you@email.com">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                                <input type="text" id="fromPhone" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="+1 (555) 123-4567">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- To Section -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">To (Client Details)</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Client Name</label>
+                            <input type="text" id="toName" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Client or Company Name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                            <textarea id="toAddress" rows="2" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-none" placeholder="Street, City, State, ZIP"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" id="toEmail" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="client@email.com">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Line Items -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Line Items</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-200">
+                                    <th class="text-left py-2 pr-2 font-medium text-gray-700">Description</th>
+                                    <th class="text-right py-2 px-2 font-medium text-gray-700 w-20">Qty</th>
+                                    <th class="text-right py-2 px-2 font-medium text-gray-700 w-24">Rate</th>
+                                    <th class="text-right py-2 px-2 font-medium text-gray-700 w-24">Amount</th>
+                                    <th class="w-10"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="lineItemsBody"></tbody>
+                        </table>
+                    </div>
+                    <button id="addLineItemBtn" class="mt-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors text-sm inline-flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Add Line Item
+                    </button>
+                </div>
+
+                <!-- Tax, Discount, Notes -->
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Additional Details</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tax Rate (%)</label>
+                            <input type="number" id="taxRate" value="0" min="0" max="100" step="0.01" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Discount</label>
+                            <div class="flex gap-2">
+                                <input type="number" id="discountValue" value="0" min="0" step="0.01" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                <select id="discountType" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                    <option value="amount">Amount</option>
+                                    <option value="percent">%</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Notes / Terms</label>
+                        <textarea id="notes" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-none" placeholder="Payment terms, bank details, thank you note..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-3">
+                    <button id="downloadPdfBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors inline-flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Download PDF
+                    </button>
+                    <button id="saveDraftBtn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors inline-flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                        Save Draft
+                    </button>
+                    <button id="loadDraftBtn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors inline-flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        Load Draft
+                    </button>
+                </div>
+                <div id="draftMsg" class="text-sm text-green-600 font-medium hidden"></div>
+            </div>
+
+            <!-- RIGHT: Preview -->
+            <div class="lg:sticky lg:top-4 lg:self-start">
+                <div class="bg-white rounded-xl shadow-sm border p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Live Preview</h2>
+                    <div id="preview" class="preview-paper border border-gray-200 rounded-lg p-6 text-xs leading-relaxed">
+                        <!-- Preview content rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-8">
+        <div class="max-w-5xl mx-auto px-4 py-6">
+            <p class="text-sm text-gray-500 mb-3 font-medium">All Tools</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="/json-formatter/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">JSON Formatter</a>
+                <a href="/pdf-merger/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">PDF Merger</a>
+                <a href="/qr-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">QR Generator</a>
+                <a href="/image-compressor/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">Image Compressor</a>
+                <a href="/gradient-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">Gradient Generator</a>
+                <a href="/base64-tool/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">Base64 Tool</a>
+                <a href="/word-counter/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">Word Counter</a>
+                <a href="/screenshot-beautifier/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">Screenshot Beautifier</a>
+                <a href="/uuid-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">UUID Generator</a>
+                <a href="/invoice-generator/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors font-semibold">Invoice Generator</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const { jsPDF } = window.jspdf;
+
+        // Currency symbols
+        const currencySymbols = {
+            USD: '$', EUR: '\u20ac', GBP: '\u00a3', JPY: '\u00a5', CAD: 'C$',
+            AUD: 'A$', INR: '\u20b9', CHF: 'Fr', CNY: '\u00a5', BRL: 'R$'
+        };
+
+        function getCurrencySymbol() {
+            return currencySymbols[document.getElementById('currency').value] || '$';
+        }
+
+        // Generate invoice number
+        function generateInvoiceNumber() {
+            const num = String(Math.floor(Math.random() * 9000) + 1000);
+            return 'INV-' + num;
+        }
+
+        // Set default dates
+        function initDefaults() {
+            const today = new Date();
+            const due = new Date(today);
+            due.setDate(due.getDate() + 30);
+            document.getElementById('invoiceNumber').value = generateInvoiceNumber();
+            document.getElementById('invoiceDate').value = today.toISOString().split('T')[0];
+            document.getElementById('dueDate').value = due.toISOString().split('T')[0];
+        }
+
+        // Line items
+        let lineItems = [
+            { description: '', quantity: 1, rate: 0 },
+            { description: '', quantity: 1, rate: 0 }
+        ];
+
+        function renderLineItems() {
+            const tbody = document.getElementById('lineItemsBody');
+            tbody.innerHTML = '';
+            lineItems.forEach((item, i) => {
+                const amount = (item.quantity || 0) * (item.rate || 0);
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-gray-100';
+                tr.innerHTML = `
+                    <td class="py-2 pr-2">
+                        <input type="text" value="${escapeHtml(item.description)}" data-field="description" data-index="${i}" class="line-input w-full border border-gray-300 rounded px-2 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Item description">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="number" value="${item.quantity}" data-field="quantity" data-index="${i}" min="0" step="1" class="line-input w-full border border-gray-300 rounded px-2 py-1.5 text-sm text-right focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="number" value="${item.rate}" data-field="rate" data-index="${i}" min="0" step="0.01" class="line-input w-full border border-gray-300 rounded px-2 py-1.5 text-sm text-right focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </td>
+                    <td class="py-2 px-2 text-right font-medium text-gray-900">${getCurrencySymbol()}${amount.toFixed(2)}</td>
+                    <td class="py-2 pl-2">
+                        <button data-remove="${i}" class="remove-line p-1 rounded hover:bg-red-100 text-gray-400 hover:text-red-600 transition-colors ${lineItems.length <= 1 ? 'opacity-30 pointer-events-none' : ''}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Attach events
+            tbody.querySelectorAll('.line-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.dataset.index);
+                    const field = e.target.dataset.field;
+                    if (field === 'description') {
+                        lineItems[idx].description = e.target.value;
+                    } else {
+                        lineItems[idx][field] = parseFloat(e.target.value) || 0;
+                    }
+                    updateAmounts();
+                    updatePreview();
+                });
+            });
+
+            tbody.querySelectorAll('.remove-line').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = parseInt(e.currentTarget.dataset.remove);
+                    lineItems.splice(idx, 1);
+                    renderLineItems();
+                    updatePreview();
+                });
+            });
+
+            updateAmounts();
+        }
+
+        function updateAmounts() {
+            const rows = document.querySelectorAll('#lineItemsBody tr');
+            rows.forEach((row, i) => {
+                const amount = (lineItems[i].quantity || 0) * (lineItems[i].rate || 0);
+                const amountCell = row.querySelectorAll('td')[3];
+                amountCell.textContent = getCurrencySymbol() + amount.toFixed(2);
+            });
+        }
+
+        document.getElementById('addLineItemBtn').addEventListener('click', () => {
+            lineItems.push({ description: '', quantity: 1, rate: 0 });
+            renderLineItems();
+            updatePreview();
+        });
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Calculations
+        function getCalculations() {
+            const subtotal = lineItems.reduce((sum, item) => sum + (item.quantity || 0) * (item.rate || 0), 0);
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            const tax = subtotal * (taxRate / 100);
+            const discountValue = parseFloat(document.getElementById('discountValue').value) || 0;
+            const discountType = document.getElementById('discountType').value;
+            let discount = 0;
+            if (discountType === 'percent') {
+                discount = subtotal * (discountValue / 100);
+            } else {
+                discount = discountValue;
+            }
+            const total = subtotal + tax - discount;
+            return { subtotal, taxRate, tax, discount, discountValue, discountType, total };
+        }
+
+        // Collect form data
+        function getFormData() {
+            return {
+                invoiceNumber: document.getElementById('invoiceNumber').value,
+                invoiceDate: document.getElementById('invoiceDate').value,
+                dueDate: document.getElementById('dueDate').value,
+                currency: document.getElementById('currency').value,
+                fromName: document.getElementById('fromName').value,
+                fromAddress: document.getElementById('fromAddress').value,
+                fromEmail: document.getElementById('fromEmail').value,
+                fromPhone: document.getElementById('fromPhone').value,
+                toName: document.getElementById('toName').value,
+                toAddress: document.getElementById('toAddress').value,
+                toEmail: document.getElementById('toEmail').value,
+                taxRate: document.getElementById('taxRate').value,
+                discountValue: document.getElementById('discountValue').value,
+                discountType: document.getElementById('discountType').value,
+                notes: document.getElementById('notes').value,
+                lineItems: [...lineItems]
+            };
+        }
+
+        // Set form data
+        function setFormData(data) {
+            document.getElementById('invoiceNumber').value = data.invoiceNumber || '';
+            document.getElementById('invoiceDate').value = data.invoiceDate || '';
+            document.getElementById('dueDate').value = data.dueDate || '';
+            document.getElementById('currency').value = data.currency || 'USD';
+            document.getElementById('fromName').value = data.fromName || '';
+            document.getElementById('fromAddress').value = data.fromAddress || '';
+            document.getElementById('fromEmail').value = data.fromEmail || '';
+            document.getElementById('fromPhone').value = data.fromPhone || '';
+            document.getElementById('toName').value = data.toName || '';
+            document.getElementById('toAddress').value = data.toAddress || '';
+            document.getElementById('toEmail').value = data.toEmail || '';
+            document.getElementById('taxRate').value = data.taxRate || '0';
+            document.getElementById('discountValue').value = data.discountValue || '0';
+            document.getElementById('discountType').value = data.discountType || 'amount';
+            document.getElementById('notes').value = data.notes || '';
+            if (data.lineItems && data.lineItems.length > 0) {
+                lineItems = data.lineItems;
+            }
+            renderLineItems();
+            updatePreview();
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        // Live Preview
+        function updatePreview() {
+            const data = getFormData();
+            const calc = getCalculations();
+            const sym = getCurrencySymbol();
+            const preview = document.getElementById('preview');
+
+            let itemsHtml = '';
+            data.lineItems.forEach(item => {
+                const amt = (item.quantity || 0) * (item.rate || 0);
+                itemsHtml += `
+                    <tr class="border-b border-gray-100">
+                        <td class="py-1.5 pr-2">${escapeHtml(item.description) || '<span class="text-gray-300">-</span>'}</td>
+                        <td class="py-1.5 px-2 text-right">${item.quantity}</td>
+                        <td class="py-1.5 px-2 text-right">${sym}${(item.rate || 0).toFixed(2)}</td>
+                        <td class="py-1.5 pl-2 text-right font-medium">${sym}${amt.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            const fromAddressHtml = (data.fromAddress || '').split('\n').map(l => escapeHtml(l)).join('<br>');
+            const toAddressHtml = (data.toAddress || '').split('\n').map(l => escapeHtml(l)).join('<br>');
+            const notesHtml = (data.notes || '').split('\n').map(l => escapeHtml(l)).join('<br>');
+
+            preview.innerHTML = `
+                <div class="mb-6">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-2">
+                                <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            </div>
+                            <p class="font-bold text-sm text-gray-900">${escapeHtml(data.fromName) || 'Your Business'}</p>
+                            <p class="text-gray-500 mt-0.5" style="font-size:10px">${fromAddressHtml || 'Address'}</p>
+                            ${data.fromEmail ? `<p class="text-gray-500" style="font-size:10px">${escapeHtml(data.fromEmail)}</p>` : ''}
+                            ${data.fromPhone ? `<p class="text-gray-500" style="font-size:10px">${escapeHtml(data.fromPhone)}</p>` : ''}
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-indigo-600">INVOICE</p>
+                            <p class="text-gray-600 mt-1" style="font-size:10px"><span class="font-medium">#</span> ${escapeHtml(data.invoiceNumber) || 'INV-0000'}</p>
+                            <p class="text-gray-600" style="font-size:10px"><span class="font-medium">Date:</span> ${formatDate(data.invoiceDate) || '-'}</p>
+                            <p class="text-gray-600" style="font-size:10px"><span class="font-medium">Due:</span> ${formatDate(data.dueDate) || '-'}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg p-3 mb-4">
+                        <p class="font-semibold text-gray-700 mb-1" style="font-size:10px">BILL TO</p>
+                        <p class="font-bold text-sm text-gray-900">${escapeHtml(data.toName) || 'Client Name'}</p>
+                        <p class="text-gray-500 mt-0.5" style="font-size:10px">${toAddressHtml || 'Client Address'}</p>
+                        ${data.toEmail ? `<p class="text-gray-500" style="font-size:10px">${escapeHtml(data.toEmail)}</p>` : ''}
+                    </div>
+
+                    <table class="w-full mb-4" style="font-size:10px">
+                        <thead>
+                            <tr class="border-b-2 border-gray-200">
+                                <th class="text-left py-1.5 pr-2 font-semibold text-gray-700">Description</th>
+                                <th class="text-right py-1.5 px-2 font-semibold text-gray-700">Qty</th>
+                                <th class="text-right py-1.5 px-2 font-semibold text-gray-700">Rate</th>
+                                <th class="text-right py-1.5 pl-2 font-semibold text-gray-700">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>${itemsHtml}</tbody>
+                    </table>
+
+                    <div class="flex justify-end">
+                        <div class="w-48" style="font-size:10px">
+                            <div class="flex justify-between py-1">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span class="font-medium">${sym}${calc.subtotal.toFixed(2)}</span>
+                            </div>
+                            ${calc.taxRate > 0 ? `
+                            <div class="flex justify-between py-1">
+                                <span class="text-gray-600">Tax (${calc.taxRate}%)</span>
+                                <span class="font-medium">${sym}${calc.tax.toFixed(2)}</span>
+                            </div>` : ''}
+                            ${calc.discount > 0 ? `
+                            <div class="flex justify-between py-1">
+                                <span class="text-gray-600">Discount${calc.discountType === 'percent' ? ` (${calc.discountValue}%)` : ''}</span>
+                                <span class="font-medium text-red-600">-${sym}${calc.discount.toFixed(2)}</span>
+                            </div>` : ''}
+                            <div class="flex justify-between py-2 border-t-2 border-gray-800 mt-1">
+                                <span class="font-bold text-gray-900">Total</span>
+                                <span class="font-bold text-gray-900 text-sm">${sym}${calc.total.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${data.notes ? `
+                    <div class="mt-4 pt-3 border-t border-gray-200">
+                        <p class="font-semibold text-gray-700 mb-1" style="font-size:10px">Notes / Terms</p>
+                        <p class="text-gray-500" style="font-size:10px">${notesHtml}</p>
+                    </div>` : ''}
+                </div>
+            `;
+        }
+
+        // Listen to all form inputs
+        document.querySelectorAll('input, textarea, select').forEach(el => {
+            el.addEventListener('input', () => {
+                if (el.closest('#lineItemsBody')) return; // handled separately
+                updatePreview();
+                // Re-render amounts if currency changed
+                if (el.id === 'currency') {
+                    renderLineItems();
+                }
+            });
+            el.addEventListener('change', () => {
+                updatePreview();
+                if (el.id === 'currency') {
+                    renderLineItems();
+                }
+            });
+        });
+
+        // Save Draft
+        document.getElementById('saveDraftBtn').addEventListener('click', () => {
+            const data = getFormData();
+            localStorage.setItem('invoiceDraft', JSON.stringify(data));
+            const msg = document.getElementById('draftMsg');
+            msg.textContent = 'Draft saved successfully!';
+            msg.classList.remove('hidden');
+            setTimeout(() => msg.classList.add('hidden'), 3000);
+        });
+
+        // Load Draft
+        document.getElementById('loadDraftBtn').addEventListener('click', () => {
+            const saved = localStorage.getItem('invoiceDraft');
+            if (!saved) {
+                const msg = document.getElementById('draftMsg');
+                msg.textContent = 'No saved draft found.';
+                msg.className = 'text-sm text-red-600 font-medium';
+                msg.classList.remove('hidden');
+                setTimeout(() => { msg.classList.add('hidden'); msg.className = 'text-sm text-green-600 font-medium hidden'; }, 3000);
+                return;
+            }
+            try {
+                const data = JSON.parse(saved);
+                setFormData(data);
+                const msg = document.getElementById('draftMsg');
+                msg.textContent = 'Draft loaded successfully!';
+                msg.classList.remove('hidden');
+                setTimeout(() => msg.classList.add('hidden'), 3000);
+            } catch (e) {
+                const msg = document.getElementById('draftMsg');
+                msg.textContent = 'Error loading draft.';
+                msg.className = 'text-sm text-red-600 font-medium';
+                msg.classList.remove('hidden');
+                setTimeout(() => { msg.classList.add('hidden'); msg.className = 'text-sm text-green-600 font-medium hidden'; }, 3000);
+            }
+        });
+
+        // Generate PDF
+        document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+            const data = getFormData();
+            const calc = getCalculations();
+            const sym = getCurrencySymbol();
+            const doc = new jsPDF();
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const margin = 20;
+            const contentWidth = pageWidth - margin * 2;
+            let y = margin;
+
+            // Helper functions
+            function addText(text, x, yPos, options = {}) {
+                const { size = 10, style = 'normal', color = [51, 51, 51], align = 'left', maxWidth } = options;
+                doc.setFontSize(size);
+                doc.setFont('helvetica', style);
+                doc.setTextColor(...color);
+                if (maxWidth) {
+                    doc.text(text || '', x, yPos, { align, maxWidth });
+                } else {
+                    doc.text(text || '', x, yPos, { align });
+                }
+            }
+
+            // Header: INVOICE title
+            addText('INVOICE', pageWidth - margin, y + 4, { size: 24, style: 'bold', color: [79, 70, 229], align: 'right' });
+
+            // From info
+            addText(data.fromName || 'Your Business', margin, y, { size: 14, style: 'bold' });
+            y += 6;
+            const fromLines = (data.fromAddress || '').split('\n');
+            fromLines.forEach(line => {
+                if (line.trim()) {
+                    addText(line.trim(), margin, y, { size: 9, color: [107, 114, 128] });
+                    y += 4;
+                }
+            });
+            if (data.fromEmail) { addText(data.fromEmail, margin, y, { size: 9, color: [107, 114, 128] }); y += 4; }
+            if (data.fromPhone) { addText(data.fromPhone, margin, y, { size: 9, color: [107, 114, 128] }); y += 4; }
+
+            // Invoice details on the right
+            let rightY = margin + 14;
+            addText('Invoice #: ' + (data.invoiceNumber || '-'), pageWidth - margin, rightY, { size: 9, align: 'right', color: [107, 114, 128] });
+            rightY += 5;
+            addText('Date: ' + formatDate(data.invoiceDate), pageWidth - margin, rightY, { size: 9, align: 'right', color: [107, 114, 128] });
+            rightY += 5;
+            addText('Due: ' + formatDate(data.dueDate), pageWidth - margin, rightY, { size: 9, align: 'right', color: [107, 114, 128] });
+
+            y = Math.max(y, rightY) + 8;
+
+            // Bill To section
+            doc.setFillColor(249, 250, 251);
+            doc.roundedRect(margin, y, contentWidth, 28, 2, 2, 'F');
+            y += 6;
+            addText('BILL TO', margin + 4, y, { size: 8, style: 'bold', color: [107, 114, 128] });
+            y += 5;
+            addText(data.toName || 'Client Name', margin + 4, y, { size: 11, style: 'bold' });
+            y += 5;
+            const toLines = (data.toAddress || '').split('\n');
+            toLines.forEach(line => {
+                if (line.trim()) {
+                    addText(line.trim(), margin + 4, y, { size: 9, color: [107, 114, 128] });
+                    y += 4;
+                }
+            });
+            if (data.toEmail) { addText(data.toEmail, margin + 4, y, { size: 9, color: [107, 114, 128] }); y += 4; }
+
+            y += 8;
+
+            // Table header
+            const colX = [margin, margin + contentWidth * 0.5, margin + contentWidth * 0.65, margin + contentWidth * 0.8];
+            const colRight = [margin + contentWidth * 0.48, margin + contentWidth * 0.63, margin + contentWidth * 0.78, margin + contentWidth];
+
+            doc.setFillColor(79, 70, 229);
+            doc.roundedRect(margin, y - 4, contentWidth, 8, 1, 1, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Description', colX[0] + 3, y);
+            doc.text('Qty', colRight[1], y, { align: 'right' });
+            doc.text('Rate', colRight[2], y, { align: 'right' });
+            doc.text('Amount', colRight[3] - 3, y, { align: 'right' });
+            y += 8;
+
+            // Table rows
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(51, 51, 51);
+            data.lineItems.forEach((item, i) => {
+                const amt = (item.quantity || 0) * (item.rate || 0);
+                if (y > 260) {
+                    doc.addPage();
+                    y = margin;
+                }
+                // Alternate row bg
+                if (i % 2 === 0) {
+                    doc.setFillColor(249, 250, 251);
+                    doc.rect(margin, y - 4, contentWidth, 8, 'F');
+                }
+                doc.setFontSize(9);
+                doc.setTextColor(51, 51, 51);
+                doc.text(item.description || '-', colX[0] + 3, y, { maxWidth: contentWidth * 0.45 });
+                doc.text(String(item.quantity || 0), colRight[1], y, { align: 'right' });
+                doc.text(sym + (item.rate || 0).toFixed(2), colRight[2], y, { align: 'right' });
+                doc.setFont('helvetica', 'bold');
+                doc.text(sym + amt.toFixed(2), colRight[3] - 3, y, { align: 'right' });
+                doc.setFont('helvetica', 'normal');
+                y += 8;
+            });
+
+            // Line under table
+            doc.setDrawColor(229, 231, 235);
+            doc.line(margin, y - 4, margin + contentWidth, y - 4);
+            y += 4;
+
+            // Totals section (right-aligned)
+            const totalsX = margin + contentWidth * 0.6;
+            const totalsValX = margin + contentWidth - 3;
+
+            addText('Subtotal', totalsX, y, { size: 9, color: [107, 114, 128] });
+            addText(sym + calc.subtotal.toFixed(2), totalsValX, y, { size: 9, style: 'bold', align: 'right' });
+            y += 6;
+
+            if (calc.taxRate > 0) {
+                addText('Tax (' + calc.taxRate + '%)', totalsX, y, { size: 9, color: [107, 114, 128] });
+                addText(sym + calc.tax.toFixed(2), totalsValX, y, { size: 9, style: 'bold', align: 'right' });
+                y += 6;
+            }
+
+            if (calc.discount > 0) {
+                const discLabel = calc.discountType === 'percent' ? 'Discount (' + calc.discountValue + '%)' : 'Discount';
+                addText(discLabel, totalsX, y, { size: 9, color: [107, 114, 128] });
+                doc.setTextColor(220, 38, 38);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.text('-' + sym + calc.discount.toFixed(2), totalsValX, y, { align: 'right' });
+                y += 6;
+            }
+
+            // Total line
+            doc.setDrawColor(31, 41, 55);
+            doc.setLineWidth(0.5);
+            doc.line(totalsX, y - 2, totalsValX, y - 2);
+            y += 3;
+            addText('Total', totalsX, y, { size: 12, style: 'bold', color: [17, 24, 39] });
+            addText(sym + calc.total.toFixed(2), totalsValX, y, { size: 12, style: 'bold', color: [17, 24, 39], align: 'right' });
+            y += 12;
+
+            // Notes
+            if (data.notes) {
+                if (y > 250) { doc.addPage(); y = margin; }
+                doc.setDrawColor(229, 231, 235);
+                doc.setLineWidth(0.2);
+                doc.line(margin, y, margin + contentWidth, y);
+                y += 6;
+                addText('Notes / Terms', margin, y, { size: 9, style: 'bold', color: [107, 114, 128] });
+                y += 5;
+                const noteLines = doc.splitTextToSize(data.notes, contentWidth);
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(107, 114, 128);
+                doc.text(noteLines, margin, y);
+            }
+
+            doc.save('invoice-' + (data.invoiceNumber || 'draft') + '.pdf');
+        });
+
+        // Init
+        initDefaults();
+        renderLineItems();
+        updatePreview();
+    </script>
+</body>
+</html>

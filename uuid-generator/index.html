@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UUID Generator - Free Online UUID/GUID Generator</title>
+    <meta name="description" content="Generate random UUIDs (v4), bulk generate up to 100 at once. Free online UUID generator tool.">
+    <meta name="keywords" content="uuid, guid, uuid generator, uuid v4, random uuid, bulk uuid, nanoid, ulid, online tool">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="UUID Generator - Free Online UUID/GUID Generator">
+    <meta property="og:description" content="Generate random UUIDs (v4), bulk generate up to 100 at once. Free online UUID generator tool.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="UUID Generator - Free Online UUID/GUID Generator">
+    <meta name="twitter:description" content="Generate random UUIDs (v4), bulk generate up to 100 at once.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9874;</text></svg>">
+    <link rel="canonical" href="/uuid-generator/">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.2s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .toast { animation: toastIn 0.3s ease-out, toastOut 0.3s ease-in 1.7s forwards; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+        .copied-flash { animation: flash 0.4s ease-out; }
+        @keyframes flash { 0% { background-color: #c7d2fe; } 100% { background-color: transparent; } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold hover:text-indigo-100 transition-colors">Utility Tools</a>
+            <span class="text-sm font-medium text-indigo-100">UUID Generator</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl mx-auto px-4 py-8 w-full">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">UUID Generator</h1>
+            <p class="text-gray-600">Generate random UUIDs, Nano IDs, and ULIDs instantly. All processing happens in your browser.</p>
+        </div>
+
+        <!-- Generator Tabs -->
+        <div class="bg-white rounded-xl shadow-sm border mb-6">
+            <div class="flex border-b">
+                <button id="tab-uuid" onclick="switchTab('uuid')" class="flex-1 py-3 px-6 text-sm font-medium text-indigo-600 border-b-2 border-indigo-600 transition-colors">UUID v4</button>
+                <button id="tab-nanoid" onclick="switchTab('nanoid')" class="flex-1 py-3 px-6 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition-colors">Nano ID</button>
+                <button id="tab-ulid" onclick="switchTab('ulid')" class="flex-1 py-3 px-6 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent transition-colors">ULID</button>
+            </div>
+        </div>
+
+        <!-- UUID Tab -->
+        <div id="panel-uuid" class="fade-in">
+            <!-- Main UUID Display -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 mb-6 text-center">
+                <p class="text-xs text-gray-400 mb-3 uppercase tracking-wide font-medium">Generated UUID v4</p>
+                <div id="uuid-display" onclick="copyUuid()" class="cursor-pointer select-all text-2xl sm:text-3xl md:text-4xl font-mono font-bold text-gray-900 tracking-wide py-4 px-2 rounded-lg hover:bg-gray-50 transition-colors break-all" title="Click to copy">
+                    <!-- UUID will be generated here -->
+                </div>
+                <p id="uuid-timestamp" class="text-xs text-gray-400 mt-2"></p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-5">
+                    <button onclick="generateSingleUuid()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors w-full sm:w-auto">
+                        Generate New UUID
+                    </button>
+                    <button onclick="copyUuid()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors w-full sm:w-auto">
+                        Copy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Options -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+                <h2 class="text-sm font-semibold text-gray-700 mb-4">Format Options</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1.5">Case</label>
+                        <div class="flex gap-2">
+                            <button id="opt-lower" onclick="setCase('lower')" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-indigo-600 text-white transition-colors">lowercase</button>
+                            <button id="opt-upper" onclick="setCase('upper')" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">UPPERCASE</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1.5">Dashes</label>
+                        <div class="flex gap-2">
+                            <button id="opt-dashes" onclick="setDashes(true)" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-indigo-600 text-white transition-colors">With Dashes</button>
+                            <button id="opt-nodashes" onclick="setDashes(false)" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">No Dashes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bulk Generate -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+                <h2 class="text-sm font-semibold text-gray-700 mb-4">Bulk Generate</h2>
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm text-gray-600 whitespace-nowrap">Count:</label>
+                        <input type="number" id="bulk-count" min="1" max="100" value="10" class="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                    <button onclick="generateBulkUuids()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Generate Bulk
+                    </button>
+                    <button onclick="copyBulk('uuid')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Copy All
+                    </button>
+                    <button onclick="downloadBulk('uuid')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Download TXT
+                    </button>
+                </div>
+                <textarea id="bulk-uuid-output" readonly placeholder="Bulk generated UUIDs will appear here..."
+                    class="w-full h-48 border border-gray-300 rounded-lg p-3 text-sm font-mono resize-none bg-gray-50 outline-none cursor-pointer" onclick="copyLineOnClick(event, this)"></textarea>
+                <p class="text-xs text-gray-400 mt-2">Click any UUID in the list to copy it.</p>
+            </div>
+        </div>
+
+        <!-- Nano ID Tab -->
+        <div id="panel-nanoid" class="hidden fade-in">
+            <div class="bg-white rounded-xl shadow-sm border p-6 mb-6 text-center">
+                <p class="text-xs text-gray-400 mb-3 uppercase tracking-wide font-medium">Generated Nano ID</p>
+                <div id="nanoid-display" onclick="copyNanoid()" class="cursor-pointer select-all text-2xl sm:text-3xl font-mono font-bold text-gray-900 tracking-wide py-4 px-2 rounded-lg hover:bg-gray-50 transition-colors break-all" title="Click to copy">
+                </div>
+                <p id="nanoid-timestamp" class="text-xs text-gray-400 mt-2"></p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-5">
+                    <button onclick="generateSingleNanoid()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors w-full sm:w-auto">
+                        Generate New Nano ID
+                    </button>
+                    <button onclick="copyNanoid()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors w-full sm:w-auto">
+                        Copy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nano ID Options -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+                <h2 class="text-sm font-semibold text-gray-700 mb-4">Nano ID Options</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1.5">Length</label>
+                        <input type="number" id="nanoid-length" min="1" max="256" value="21" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1.5">Alphabet</label>
+                        <input type="text" id="nanoid-alphabet" value="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <button onclick="setNanoidAlphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-2.5 py-1 rounded-md transition-colors">Default</button>
+                    <button onclick="setNanoidAlphabet('0123456789abcdef')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-2.5 py-1 rounded-md transition-colors">Hex</button>
+                    <button onclick="setNanoidAlphabet('0123456789')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-2.5 py-1 rounded-md transition-colors">Numbers</button>
+                    <button onclick="setNanoidAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-2.5 py-1 rounded-md transition-colors">Alpha</button>
+                    <button onclick="setNanoidAlphabet('abcdefghijklmnopqrstuvwxyz')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-2.5 py-1 rounded-md transition-colors">Lowercase</button>
+                </div>
+            </div>
+
+            <!-- Bulk Nano ID -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+                <h2 class="text-sm font-semibold text-gray-700 mb-4">Bulk Generate Nano IDs</h2>
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm text-gray-600 whitespace-nowrap">Count:</label>
+                        <input type="number" id="bulk-nanoid-count" min="1" max="100" value="10" class="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                    <button onclick="generateBulkNanoids()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Generate Bulk
+                    </button>
+                    <button onclick="copyBulk('nanoid')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Copy All
+                    </button>
+                    <button onclick="downloadBulk('nanoid')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Download TXT
+                    </button>
+                </div>
+                <textarea id="bulk-nanoid-output" readonly placeholder="Bulk generated Nano IDs will appear here..."
+                    class="w-full h-48 border border-gray-300 rounded-lg p-3 text-sm font-mono resize-none bg-gray-50 outline-none cursor-pointer" onclick="copyLineOnClick(event, this)"></textarea>
+                <p class="text-xs text-gray-400 mt-2">Click any Nano ID in the list to copy it.</p>
+            </div>
+        </div>
+
+        <!-- ULID Tab -->
+        <div id="panel-ulid" class="hidden fade-in">
+            <div class="bg-white rounded-xl shadow-sm border p-6 mb-6 text-center">
+                <p class="text-xs text-gray-400 mb-3 uppercase tracking-wide font-medium">Generated ULID</p>
+                <div id="ulid-display" onclick="copyUlid()" class="cursor-pointer select-all text-2xl sm:text-3xl font-mono font-bold text-gray-900 tracking-wide py-4 px-2 rounded-lg hover:bg-gray-50 transition-colors break-all" title="Click to copy">
+                </div>
+                <p id="ulid-timestamp" class="text-xs text-gray-400 mt-2"></p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-5">
+                    <button onclick="generateSingleUlid()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors w-full sm:w-auto">
+                        Generate New ULID
+                    </button>
+                    <button onclick="copyUlid()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors w-full sm:w-auto">
+                        Copy
+                    </button>
+                </div>
+            </div>
+
+            <!-- ULID Info -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+                <h2 class="text-sm font-semibold text-gray-700 mb-3">ULID Breakdown</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <p class="text-xs text-gray-500 mb-1">Timestamp Component (48 bits)</p>
+                        <p id="ulid-time-part" class="text-sm font-mono text-gray-800">--</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <p class="text-xs text-gray-500 mb-1">Random Component (80 bits)</p>
+                        <p id="ulid-rand-part" class="text-sm font-mono text-gray-800">--</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-lg sm:col-span-2">
+                        <p class="text-xs text-gray-500 mb-1">Decoded Timestamp</p>
+                        <p id="ulid-decoded-time" class="text-sm font-mono text-gray-800">--</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bulk ULID -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+                <h2 class="text-sm font-semibold text-gray-700 mb-4">Bulk Generate ULIDs</h2>
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm text-gray-600 whitespace-nowrap">Count:</label>
+                        <input type="number" id="bulk-ulid-count" min="1" max="100" value="10" class="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                    <button onclick="generateBulkUlids()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Generate Bulk
+                    </button>
+                    <button onclick="copyBulk('ulid')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Copy All
+                    </button>
+                    <button onclick="downloadBulk('ulid')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors">
+                        Download TXT
+                    </button>
+                </div>
+                <textarea id="bulk-ulid-output" readonly placeholder="Bulk generated ULIDs will appear here..."
+                    class="w-full h-48 border border-gray-300 rounded-lg p-3 text-sm font-mono resize-none bg-gray-50 outline-none cursor-pointer" onclick="copyLineOnClick(event, this)"></textarea>
+                <p class="text-xs text-gray-400 mt-2">Click any ULID in the list to copy it.</p>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="bg-white rounded-xl shadow-sm border p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">About These ID Formats</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                <div>
+                    <h3 class="font-medium text-gray-800 mb-1">UUID v4</h3>
+                    <p>Universally Unique Identifier. 128-bit value formatted as 32 hex digits in 5 groups separated by dashes. Uses <code class="bg-gray-100 px-1 rounded text-xs">crypto.getRandomValues()</code> for cryptographic randomness.</p>
+                </div>
+                <div>
+                    <h3 class="font-medium text-gray-800 mb-1">Nano ID</h3>
+                    <p>A compact, URL-friendly unique string ID generator. Customizable alphabet and length. Default is 21 characters using URL-safe symbols, giving 126 bits of entropy.</p>
+                </div>
+                <div>
+                    <h3 class="font-medium text-gray-800 mb-1">ULID</h3>
+                    <p>Universally Unique Lexicographically Sortable Identifier. 128 bits: 48-bit timestamp + 80-bit randomness. Encoded as a 26-character Crockford Base32 string. Sortable by creation time.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-5xl mx-auto px-4 py-6">
+            <p class="text-xs text-gray-500 mb-3 font-medium">All Tools</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="/json-formatter/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">JSON Formatter</a>
+                <a href="/pdf-merger/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">PDF Merger</a>
+                <a href="/qr-generator/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">QR Generator</a>
+                <a href="/image-compressor/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Image Compressor</a>
+                <a href="/gradient-generator/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Gradient Generator</a>
+                <a href="/base64-tool/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Base64 Tool</a>
+                <a href="/word-counter/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Word Counter</a>
+                <a href="/screenshot-beautifier/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Screenshot Beautifier</a>
+                <a href="/uuid-generator/" class="text-xs text-indigo-600 font-medium bg-indigo-50 px-3 py-1.5 rounded-md">UUID Generator</a>
+                <a href="/invoice-generator/" class="text-xs text-gray-500 hover:text-indigo-600 bg-gray-50 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition-colors">Invoice Generator</a>
+            </div>
+            <p class="text-xs text-gray-400 mt-4">All tools run entirely in your browser. No data is sent to any server.</p>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 bg-gray-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg toast"></div>
+
+    <script>
+        // --- State ---
+        let currentTab = 'uuid';
+        let uuidCase = 'lower';  // 'lower' or 'upper'
+        let uuidDashes = true;
+        let currentUuid = '';
+        let currentNanoid = '';
+        let currentUlid = '';
+
+        // --- Tab Switching ---
+        function switchTab(tab) {
+            currentTab = tab;
+            const tabs = ['uuid', 'nanoid', 'ulid'];
+            tabs.forEach(t => {
+                document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('tab-' + t);
+                btn.classList.toggle('text-indigo-600', t === tab);
+                btn.classList.toggle('border-indigo-600', t === tab);
+                btn.classList.toggle('text-gray-500', t !== tab);
+                btn.classList.toggle('border-transparent', t !== tab);
+            });
+        }
+
+        // --- Toast ---
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 2000);
+        }
+
+        // --- UUID v4 Generation ---
+        function generateUuidV4() {
+            const arr = new Uint8Array(16);
+            crypto.getRandomValues(arr);
+            // Set version (4) and variant (10xx)
+            arr[6] = (arr[6] & 0x0f) | 0x40;
+            arr[8] = (arr[8] & 0x3f) | 0x80;
+            const hex = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+            let uuid;
+            if (uuidDashes) {
+                uuid = hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20, 32);
+            } else {
+                uuid = hex;
+            }
+            if (uuidCase === 'upper') uuid = uuid.toUpperCase();
+            return uuid;
+        }
+
+        function formatTimestamp(date) {
+            return date.toLocaleString('en-US', {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                hour12: true
+            });
+        }
+
+        function generateSingleUuid() {
+            currentUuid = generateUuidV4();
+            const display = document.getElementById('uuid-display');
+            display.textContent = currentUuid;
+            display.classList.remove('copied-flash');
+            void display.offsetWidth;
+            display.classList.add('copied-flash');
+            document.getElementById('uuid-timestamp').textContent = 'Generated at ' + formatTimestamp(new Date());
+        }
+
+        function copyUuid() {
+            if (!currentUuid) return;
+            navigator.clipboard.writeText(currentUuid).then(() => showToast('Copied!'));
+        }
+
+        // --- UUID Options ---
+        function setCase(c) {
+            uuidCase = c;
+            document.getElementById('opt-lower').className = c === 'lower'
+                ? 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-indigo-600 text-white transition-colors'
+                : 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors';
+            document.getElementById('opt-upper').className = c === 'upper'
+                ? 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-indigo-600 text-white transition-colors'
+                : 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors';
+            // Re-format current UUID
+            if (currentUuid) {
+                currentUuid = c === 'upper' ? currentUuid.toUpperCase() : currentUuid.toLowerCase();
+                document.getElementById('uuid-display').textContent = currentUuid;
+            }
+        }
+
+        function setDashes(d) {
+            uuidDashes = d;
+            document.getElementById('opt-dashes').className = d
+                ? 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-indigo-600 text-white transition-colors'
+                : 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors';
+            document.getElementById('opt-nodashes').className = !d
+                ? 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-indigo-600 text-white transition-colors'
+                : 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors';
+            // Re-format current UUID
+            if (currentUuid) {
+                let hex = currentUuid.replace(/-/g, '');
+                if (d) {
+                    currentUuid = hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20, 32);
+                } else {
+                    currentUuid = hex;
+                }
+                if (uuidCase === 'upper') currentUuid = currentUuid.toUpperCase();
+                else currentUuid = currentUuid.toLowerCase();
+                document.getElementById('uuid-display').textContent = currentUuid;
+            }
+        }
+
+        // --- Bulk UUID ---
+        function generateBulkUuids() {
+            const count = Math.min(100, Math.max(1, parseInt(document.getElementById('bulk-count').value) || 10));
+            document.getElementById('bulk-count').value = count;
+            const uuids = [];
+            for (let i = 0; i < count; i++) uuids.push(generateUuidV4());
+            document.getElementById('bulk-uuid-output').value = uuids.join('\n');
+        }
+
+        // --- Nano ID Generation ---
+        function generateNanoId(length, alphabet) {
+            const mask = (2 << (Math.log(alphabet.length - 1) / Math.LN2)) - 1;
+            const step = Math.ceil(1.6 * mask * length / alphabet.length);
+            let id = '';
+            while (true) {
+                const bytes = new Uint8Array(step);
+                crypto.getRandomValues(bytes);
+                for (let i = 0; i < step; i++) {
+                    const byte = bytes[i] & mask;
+                    if (byte < alphabet.length) {
+                        id += alphabet[byte];
+                        if (id.length === length) return id;
+                    }
+                }
+            }
+        }
+
+        function generateSingleNanoid() {
+            const length = Math.min(256, Math.max(1, parseInt(document.getElementById('nanoid-length').value) || 21));
+            const alphabet = document.getElementById('nanoid-alphabet').value || '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-';
+            if (alphabet.length < 2) { showToast('Alphabet must have at least 2 characters'); return; }
+            currentNanoid = generateNanoId(length, alphabet);
+            const display = document.getElementById('nanoid-display');
+            display.textContent = currentNanoid;
+            display.classList.remove('copied-flash');
+            void display.offsetWidth;
+            display.classList.add('copied-flash');
+            document.getElementById('nanoid-timestamp').textContent = 'Generated at ' + formatTimestamp(new Date());
+        }
+
+        function copyNanoid() {
+            if (!currentNanoid) return;
+            navigator.clipboard.writeText(currentNanoid).then(() => showToast('Copied!'));
+        }
+
+        function setNanoidAlphabet(alpha) {
+            document.getElementById('nanoid-alphabet').value = alpha;
+        }
+
+        function generateBulkNanoids() {
+            const count = Math.min(100, Math.max(1, parseInt(document.getElementById('bulk-nanoid-count').value) || 10));
+            document.getElementById('bulk-nanoid-count').value = count;
+            const length = Math.min(256, Math.max(1, parseInt(document.getElementById('nanoid-length').value) || 21));
+            const alphabet = document.getElementById('nanoid-alphabet').value || '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-';
+            if (alphabet.length < 2) { showToast('Alphabet must have at least 2 characters'); return; }
+            const ids = [];
+            for (let i = 0; i < count; i++) ids.push(generateNanoId(length, alphabet));
+            document.getElementById('bulk-nanoid-output').value = ids.join('\n');
+        }
+
+        // --- ULID Generation ---
+        const CROCKFORD_BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+        function encodeTime(now, len) {
+            let str = '';
+            for (let i = len - 1; i >= 0; i--) {
+                const mod = now % 32;
+                str = CROCKFORD_BASE32[mod] + str;
+                now = Math.floor(now / 32);
+            }
+            return str;
+        }
+
+        function encodeRandom(len) {
+            let str = '';
+            const bytes = new Uint8Array(len);
+            crypto.getRandomValues(bytes);
+            for (let i = 0; i < len; i++) {
+                str += CROCKFORD_BASE32[bytes[i] % 32];
+            }
+            return str;
+        }
+
+        function generateUlid() {
+            const now = Date.now();
+            const timestamp = encodeTime(now, 10);
+            const random = encodeRandom(16);
+            return timestamp + random;
+        }
+
+        function generateSingleUlid() {
+            currentUlid = generateUlid();
+            const display = document.getElementById('ulid-display');
+            display.textContent = currentUlid;
+            display.classList.remove('copied-flash');
+            void display.offsetWidth;
+            display.classList.add('copied-flash');
+            const now = new Date();
+            document.getElementById('ulid-timestamp').textContent = 'Generated at ' + formatTimestamp(now);
+
+            // Breakdown
+            document.getElementById('ulid-time-part').textContent = currentUlid.slice(0, 10);
+            document.getElementById('ulid-rand-part').textContent = currentUlid.slice(10);
+            document.getElementById('ulid-decoded-time').textContent = formatTimestamp(now) + ' (Unix: ' + Date.now() + ')';
+        }
+
+        function copyUlid() {
+            if (!currentUlid) return;
+            navigator.clipboard.writeText(currentUlid).then(() => showToast('Copied!'));
+        }
+
+        function generateBulkUlids() {
+            const count = Math.min(100, Math.max(1, parseInt(document.getElementById('bulk-ulid-count').value) || 10));
+            document.getElementById('bulk-ulid-count').value = count;
+            const ulids = [];
+            for (let i = 0; i < count; i++) ulids.push(generateUlid());
+            document.getElementById('bulk-ulid-output').value = ulids.join('\n');
+        }
+
+        // --- Shared Utilities ---
+        function copyBulk(type) {
+            const textareaId = 'bulk-' + type + '-output';
+            const text = document.getElementById(textareaId).value;
+            if (!text) { showToast('Nothing to copy'); return; }
+            navigator.clipboard.writeText(text).then(() => showToast('All copied to clipboard!'));
+        }
+
+        function downloadBulk(type) {
+            const textareaId = 'bulk-' + type + '-output';
+            const text = document.getElementById(textareaId).value;
+            if (!text) { showToast('Nothing to download'); return; }
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = type + 's-' + new Date().toISOString().slice(0, 10) + '.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('File downloaded');
+        }
+
+        function copyLineOnClick(event, textarea) {
+            const text = textarea.value;
+            if (!text) return;
+            const lines = text.split('\n');
+            // Determine which line was clicked based on cursor position
+            const lineHeight = parseInt(getComputedStyle(textarea).lineHeight) || 20;
+            const scrollTop = textarea.scrollTop;
+            const rect = textarea.getBoundingClientRect();
+            const paddingTop = parseInt(getComputedStyle(textarea).paddingTop) || 0;
+            const y = event.clientY - rect.top - paddingTop + scrollTop;
+            const lineIndex = Math.floor(y / lineHeight);
+            if (lineIndex >= 0 && lineIndex < lines.length && lines[lineIndex].trim()) {
+                navigator.clipboard.writeText(lines[lineIndex]).then(() => showToast('Copied: ' + lines[lineIndex].slice(0, 40) + (lines[lineIndex].length > 40 ? '...' : '')));
+            }
+        }
+
+        // --- Initialize ---
+        generateSingleUuid();
+        generateSingleNanoid();
+        generateSingleUlid();
+    </script>
+</body>
+</html>

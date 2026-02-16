@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Formatter &amp; Validator - Free Online Tool</title>
+    <meta name="description" content="Format, validate, and beautify JSON online for free. Syntax highlighting, error detection with line numbers.">
+    <meta name="keywords" content="JSON formatter, JSON validator, JSON beautifier, JSON minifier, syntax highlighting, online tool">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="JSON Formatter & Validator - Free Online Tool">
+    <meta property="og:description" content="Format, validate, and beautify JSON online for free. Syntax highlighting, error detection with line numbers.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9874;</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .json-key { color: #3b82f6; }
+        .json-string { color: #22c55e; }
+        .json-number { color: #f97316; }
+        .json-boolean { color: #a855f7; }
+        .json-null { color: #ef4444; }
+        .json-bracket { color: #6b7280; }
+        #outputCode {
+            tab-size: 2;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        #jsonInput {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.875rem;
+            tab-size: 2;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold hover:text-indigo-200 transition-colors">Utility Tools</a>
+            <span class="text-sm font-medium text-indigo-200">JSON Formatter</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl mx-auto px-4 py-8 w-full">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">JSON Formatter &amp; Validator</h1>
+            <p class="text-gray-600">Paste your JSON below to format, validate, and beautify it with syntax highlighting.</p>
+        </div>
+
+        <!-- Options Row -->
+        <div class="bg-white rounded-xl shadow-sm border p-4 mb-4 flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-2">
+                <label for="indentSize" class="text-sm font-medium text-gray-700">Indent:</label>
+                <select id="indentSize" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    <option value="2">2 Spaces</option>
+                    <option value="4">4 Spaces</option>
+                    <option value="tab">Tabs</option>
+                </select>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="formatJSON()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-5 rounded-lg transition-colors text-sm">Format</button>
+                <button onclick="minifyJSON()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-5 rounded-lg transition-colors text-sm">Minify</button>
+                <button onclick="loadSample()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-5 rounded-lg transition-colors text-sm">Sample</button>
+                <button onclick="clearAll()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-5 rounded-lg transition-colors text-sm">Clear</button>
+                <button onclick="copyOutput()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-5 rounded-lg transition-colors text-sm">Copy Output</button>
+                <button onclick="downloadJSON()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-5 rounded-lg transition-colors text-sm">Download</button>
+            </div>
+        </div>
+
+        <!-- Panels -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <!-- Input Panel -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Input</h2>
+                    <span id="inputSize" class="text-xs text-gray-400">0 bytes</span>
+                </div>
+                <textarea
+                    id="jsonInput"
+                    class="flex-1 w-full min-h-[400px] border border-gray-200 rounded-lg p-4 resize-y focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-gray-800 bg-gray-50"
+                    placeholder="Paste your JSON here..."
+                    spellcheck="false"
+                ></textarea>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="bg-white rounded-xl shadow-sm border p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Output</h2>
+                    <span id="outputSize" class="text-xs text-gray-400">0 bytes</span>
+                </div>
+                <div class="flex-1 w-full min-h-[400px] border border-gray-200 rounded-lg p-4 bg-gray-50 overflow-auto">
+                    <pre><code id="outputCode" class="text-gray-800"></code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorBox" class="hidden bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
+            <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <div>
+                    <p class="font-semibold text-red-800 text-sm">Invalid JSON</p>
+                    <p id="errorMessage" class="text-red-700 text-sm mt-1"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div id="statsBox" class="hidden bg-white rounded-xl shadow-sm border p-6 mb-4">
+            <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Statistics</h2>
+            <div class="grid grid-cols-3 gap-4">
+                <div class="text-center">
+                    <p class="text-2xl font-bold text-indigo-600" id="statKeys">0</p>
+                    <p class="text-xs text-gray-500 mt-1">Total Keys</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-2xl font-bold text-indigo-600" id="statDepth">0</p>
+                    <p class="text-xs text-gray-500 mt-1">Max Depth</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-2xl font-bold text-indigo-600" id="statSize">0 B</p>
+                    <p class="text-xs text-gray-500 mt-1">Size</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-auto">
+        <div class="max-w-5xl mx-auto px-4 py-6">
+            <p class="text-sm text-gray-500 mb-3 font-medium">All Tools</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="/json-formatter/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full transition-colors">JSON Formatter</a>
+                <a href="/pdf-merger/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">PDF Merger</a>
+                <a href="/qr-generator/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">QR Generator</a>
+                <a href="/image-compressor/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Image Compressor</a>
+                <a href="/gradient-generator/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Gradient Generator</a>
+                <a href="/base64-tool/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Base64 Tool</a>
+                <a href="/word-counter/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Word Counter</a>
+                <a href="/screenshot-beautifier/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Screenshot Beautifier</a>
+                <a href="/uuid-generator/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">UUID Generator</a>
+                <a href="/invoice-generator/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Invoice Generator</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const jsonInput = document.getElementById('jsonInput');
+        const outputCode = document.getElementById('outputCode');
+        const errorBox = document.getElementById('errorBox');
+        const errorMessage = document.getElementById('errorMessage');
+        const statsBox = document.getElementById('statsBox');
+        const inputSizeEl = document.getElementById('inputSize');
+
+        let lastFormattedText = '';
+
+        jsonInput.addEventListener('input', () => {
+            const bytes = new Blob([jsonInput.value]).size;
+            inputSizeEl.textContent = formatBytes(bytes);
+        });
+
+        function getIndent() {
+            const val = document.getElementById('indentSize').value;
+            if (val === 'tab') return '\t';
+            return parseInt(val);
+        }
+
+        function formatJSON() {
+            const input = jsonInput.value.trim();
+            if (!input) {
+                showError('Please enter some JSON to format.');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(input);
+                const indent = getIndent();
+                const formatted = JSON.stringify(parsed, null, indent);
+                lastFormattedText = formatted;
+                outputCode.innerHTML = syntaxHighlight(formatted);
+                hideError();
+                showStats(parsed, formatted);
+                updateOutputSize(formatted);
+            } catch (e) {
+                showError(parseErrorMessage(e.message, input));
+                outputCode.innerHTML = '';
+                statsBox.classList.add('hidden');
+                document.getElementById('outputSize').textContent = '0 bytes';
+            }
+        }
+
+        function minifyJSON() {
+            const input = jsonInput.value.trim();
+            if (!input) {
+                showError('Please enter some JSON to minify.');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(input);
+                const minified = JSON.stringify(parsed);
+                lastFormattedText = minified;
+                outputCode.innerHTML = syntaxHighlight(minified);
+                hideError();
+                showStats(parsed, minified);
+                updateOutputSize(minified);
+            } catch (e) {
+                showError(parseErrorMessage(e.message, input));
+                outputCode.innerHTML = '';
+                statsBox.classList.add('hidden');
+                document.getElementById('outputSize').textContent = '0 bytes';
+            }
+        }
+
+        function syntaxHighlight(json) {
+            const escaped = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return escaped.replace(
+                /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?|\bnull\b)/g,
+                function (match) {
+                    let cls = 'json-number';
+                    if (/^"/.test(match)) {
+                        if (/:$/.test(match)) {
+                            cls = 'json-key';
+                        } else {
+                            cls = 'json-string';
+                        }
+                    } else if (/true|false/.test(match)) {
+                        cls = 'json-boolean';
+                    } else if (/null/.test(match)) {
+                        cls = 'json-null';
+                    }
+                    return '<span class="' + cls + '">' + match + '</span>';
+                }
+            );
+        }
+
+        function parseErrorMessage(message, input) {
+            const posMatch = message.match(/position\s+(\d+)/i);
+            if (posMatch) {
+                const pos = parseInt(posMatch[1]);
+                const upToPos = input.substring(0, pos);
+                const line = (upToPos.match(/\n/g) || []).length + 1;
+                const lastNewline = upToPos.lastIndexOf('\n');
+                const col = pos - lastNewline;
+                return `${message} (Line ${line}, Column ${col})`;
+            }
+            return message;
+        }
+
+        function showError(msg) {
+            errorBox.classList.remove('hidden');
+            errorMessage.textContent = msg;
+        }
+
+        function hideError() {
+            errorBox.classList.add('hidden');
+            errorMessage.textContent = '';
+        }
+
+        function countKeys(obj) {
+            let count = 0;
+            if (typeof obj === 'object' && obj !== null) {
+                if (Array.isArray(obj)) {
+                    obj.forEach(item => { count += countKeys(item); });
+                } else {
+                    const keys = Object.keys(obj);
+                    count += keys.length;
+                    keys.forEach(key => { count += countKeys(obj[key]); });
+                }
+            }
+            return count;
+        }
+
+        function getDepth(obj) {
+            if (typeof obj !== 'object' || obj === null) return 0;
+            if (Array.isArray(obj)) {
+                if (obj.length === 0) return 1;
+                return 1 + Math.max(...obj.map(getDepth));
+            }
+            const vals = Object.values(obj);
+            if (vals.length === 0) return 1;
+            return 1 + Math.max(...vals.map(getDepth));
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const units = ['B', 'KB', 'MB'];
+            const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+            const size = (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1);
+            return `${size} ${units[i]}`;
+        }
+
+        function showStats(parsed, formatted) {
+            const keys = countKeys(parsed);
+            const depth = getDepth(parsed);
+            const bytes = new Blob([formatted]).size;
+            document.getElementById('statKeys').textContent = keys.toLocaleString();
+            document.getElementById('statDepth').textContent = depth;
+            document.getElementById('statSize').textContent = formatBytes(bytes);
+            statsBox.classList.remove('hidden');
+        }
+
+        function updateOutputSize(text) {
+            const bytes = new Blob([text]).size;
+            document.getElementById('outputSize').textContent = formatBytes(bytes);
+        }
+
+        function loadSample() {
+            const sample = {
+                "name": "Utility Tools",
+                "version": "1.0.0",
+                "description": "A collection of free online utility tools",
+                "tools": [
+                    {
+                        "id": 1,
+                        "name": "JSON Formatter",
+                        "active": true,
+                        "users": 15420
+                    },
+                    {
+                        "id": 2,
+                        "name": "Word Counter",
+                        "active": true,
+                        "users": 8930
+                    }
+                ],
+                "settings": {
+                    "theme": "indigo",
+                    "darkMode": false,
+                    "maxFileSize": null,
+                    "features": {
+                        "syntaxHighlighting": true,
+                        "autoFormat": false,
+                        "lineNumbers": true
+                    }
+                },
+                "tags": ["utility", "developer", "free"],
+                "rating": 4.8
+            };
+            jsonInput.value = JSON.stringify(sample, null, 2);
+            const bytes = new Blob([jsonInput.value]).size;
+            inputSizeEl.textContent = formatBytes(bytes);
+            formatJSON();
+        }
+
+        function clearAll() {
+            jsonInput.value = '';
+            outputCode.innerHTML = '';
+            lastFormattedText = '';
+            hideError();
+            statsBox.classList.add('hidden');
+            inputSizeEl.textContent = '0 bytes';
+            document.getElementById('outputSize').textContent = '0 bytes';
+        }
+
+        function copyOutput() {
+            if (!lastFormattedText) {
+                showError('Nothing to copy. Format some JSON first.');
+                return;
+            }
+            navigator.clipboard.writeText(lastFormattedText).then(() => {
+                const btn = event.target;
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = original; }, 1500);
+            }).catch(() => {
+                showError('Failed to copy to clipboard.');
+            });
+        }
+
+        function downloadJSON() {
+            if (!lastFormattedText) {
+                showError('Nothing to download. Format some JSON first.');
+                return;
+            }
+            const blob = new Blob([lastFormattedText], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'formatted.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

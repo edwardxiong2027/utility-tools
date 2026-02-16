@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screenshot Beautifier - Add Backgrounds & Frames Free</title>
+    <meta name="description" content="Make your screenshots beautiful. Add gradient backgrounds, shadows, rounded corners, and device frames. Free online tool.">
+    <meta name="keywords" content="screenshot beautifier, screenshot background, screenshot mockup, gradient background, device frame, screenshot tool">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Screenshot Beautifier - Add Backgrounds & Frames Free">
+    <meta property="og:description" content="Make your screenshots beautiful. Add gradient backgrounds, shadows, rounded corners, and device frames. Free online tool.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Screenshot Beautifier - Add Backgrounds & Frames Free">
+    <meta name="twitter:description" content="Make your screenshots beautiful. Add gradient backgrounds, shadows, rounded corners, and device frames. Free online tool.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9874;</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .drop-zone.drag-over { border-color: #4f46e5; background-color: #eef2ff; }
+        .swatch { width: 40px; height: 40px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; flex-shrink: 0; }
+        .swatch:hover { transform: scale(1.1); }
+        .swatch.active { border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79,70,229,0.3); }
+        .checkerboard {
+            background-image:
+                linear-gradient(45deg, #ccc 25%, transparent 25%),
+                linear-gradient(-45deg, #ccc 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #ccc 75%),
+                linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 12px 12px;
+            background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+        }
+        input[type="range"] { accent-color: #4f46e5; }
+        #previewCanvas { image-rendering: auto; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold hover:text-indigo-100 transition-colors">Utility Tools</a>
+            <span class="text-sm font-medium text-indigo-100">Screenshot Beautifier</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Screenshot Beautifier</h1>
+            <p class="text-gray-600">Add gradient backgrounds, shadows, and rounded corners. Paste from clipboard, drag-and-drop, or browse.</p>
+        </div>
+
+        <!-- Upload Zone (shown when no image loaded) -->
+        <div id="uploadSection">
+            <div id="dropZone" class="drop-zone bg-white rounded-xl shadow-sm border-2 border-dashed border-gray-300 p-12 text-center cursor-pointer hover:border-indigo-400 hover:bg-gray-50 transition-all">
+                <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M24 4v28m0 0l-8-8m8 8l8-8M8 36v4a4 4 0 004 4h24a4 4 0 004-4v-4"/>
+                </svg>
+                <p class="text-lg font-medium text-gray-700 mb-1">Drop screenshot here, paste from clipboard, or click to browse</p>
+                <p class="text-sm text-gray-500">Supports PNG, JPG, WebP &middot; Press Ctrl+V / Cmd+V to paste</p>
+                <input type="file" id="fileInput" class="hidden" accept="image/png,image/jpeg,image/webp">
+            </div>
+        </div>
+
+        <!-- Editor (shown when image loaded) -->
+        <div id="editorSection" class="hidden">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Preview Panel -->
+                <div class="flex-1 min-w-0">
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-semibold text-gray-900">Preview</h2>
+                            <button id="changeImageBtn" class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">Change Image</button>
+                        </div>
+                        <div id="canvasWrapper" class="flex items-center justify-center overflow-auto rounded-lg bg-gray-100 p-4" style="min-height: 300px;">
+                            <canvas id="previewCanvas" class="max-w-full" style="max-height: 600px;"></canvas>
+                        </div>
+                        <div class="mt-4 flex flex-wrap gap-3">
+                            <button id="downloadPngBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors">
+                                Download PNG
+                            </button>
+                            <button id="copyClipboardBtn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-colors">
+                                Copy to Clipboard
+                            </button>
+                        </div>
+                        <p id="copyStatus" class="text-sm text-green-600 mt-2 hidden">Copied to clipboard!</p>
+                    </div>
+                </div>
+
+                <!-- Controls Panel -->
+                <div class="w-full lg:w-80 flex-shrink-0">
+                    <div class="bg-white rounded-xl shadow-sm border p-6 space-y-6">
+
+                        <!-- Background -->
+                        <div>
+                            <h3 class="text-sm font-semibold text-gray-900 mb-3">Background</h3>
+                            <div id="swatchContainer" class="flex flex-wrap gap-2 mb-3"></div>
+                            <div class="flex items-center gap-3 mt-3">
+                                <label class="text-sm text-gray-600">Custom:</label>
+                                <input type="color" id="customColor" value="#667eea" class="w-8 h-8 rounded cursor-pointer border-0 p-0">
+                                <button id="useCustomColorBtn" class="text-xs text-indigo-600 hover:text-indigo-700 font-medium">Apply</button>
+                            </div>
+                        </div>
+
+                        <!-- Padding -->
+                        <div>
+                            <label class="flex items-center justify-between text-sm font-semibold text-gray-900 mb-2">
+                                Padding
+                                <span id="paddingValue" class="text-indigo-600 font-normal">48px</span>
+                            </label>
+                            <input type="range" id="paddingSlider" min="20" max="120" value="48" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+
+                        <!-- Border Radius -->
+                        <div>
+                            <label class="flex items-center justify-between text-sm font-semibold text-gray-900 mb-2">
+                                Border Radius
+                                <span id="radiusValue" class="text-indigo-600 font-normal">8px</span>
+                            </label>
+                            <input type="range" id="radiusSlider" min="0" max="24" value="8" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+
+                        <!-- Shadow -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-sm font-semibold text-gray-900">Shadow</label>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="shadowToggle" checked class="sr-only peer">
+                                    <div class="w-9 h-5 bg-gray-200 peer-focus:ring-2 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                                </label>
+                            </div>
+                            <div id="shadowControls">
+                                <label class="flex items-center justify-between text-xs text-gray-600 mb-1">
+                                    Blur
+                                    <span id="shadowValue" class="text-indigo-600">20px</span>
+                                </label>
+                                <input type="range" id="shadowSlider" min="0" max="50" value="20" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- Scale -->
+                        <div>
+                            <label class="flex items-center justify-between text-sm font-semibold text-gray-900 mb-2">
+                                Scale
+                                <span id="scaleValue" class="text-indigo-600 font-normal">100%</span>
+                            </label>
+                            <input type="range" id="scaleSlider" min="50" max="200" value="100" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-5xl mx-auto px-4 py-6">
+            <div class="flex flex-wrap gap-2 justify-center">
+                <a href="/json-formatter/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">JSON Formatter</a>
+                <span class="text-gray-300">|</span>
+                <a href="/pdf-merger/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">PDF Merger</a>
+                <span class="text-gray-300">|</span>
+                <a href="/qr-generator/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">QR Generator</a>
+                <span class="text-gray-300">|</span>
+                <a href="/image-compressor/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Image Compressor</a>
+                <span class="text-gray-300">|</span>
+                <a href="/gradient-generator/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Gradient Generator</a>
+                <span class="text-gray-300">|</span>
+                <a href="/base64-tool/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Base64 Tool</a>
+                <span class="text-gray-300">|</span>
+                <a href="/word-counter/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Word Counter</a>
+                <span class="text-gray-300">|</span>
+                <a href="/screenshot-beautifier/" class="text-sm text-indigo-600 font-medium">Screenshot Beautifier</a>
+                <span class="text-gray-300">|</span>
+                <a href="/uuid-generator/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">UUID Generator</a>
+                <span class="text-gray-300">|</span>
+                <a href="/invoice-generator/" class="text-sm text-gray-500 hover:text-indigo-600 transition-colors">Invoice Generator</a>
+            </div>
+            <p class="text-center text-xs text-gray-400 mt-4">All processing happens in your browser. No data is sent to any server.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== State =====
+        let screenshotImg = null;
+        let currentBg = { type: 'gradient', value: ['#667eea', '#764ba2'] };
+
+        // ===== Preset Backgrounds =====
+        const presets = [
+            { type: 'gradient', value: ['#667eea', '#764ba2'], label: 'Purple' },
+            { type: 'gradient', value: ['#f093fb', '#f5576c'], label: 'Pink' },
+            { type: 'gradient', value: ['#4facfe', '#00f2fe'], label: 'Blue' },
+            { type: 'gradient', value: ['#43e97b', '#38f9d7'], label: 'Green' },
+            { type: 'gradient', value: ['#fa709a', '#fee140'], label: 'Sunset' },
+            { type: 'gradient', value: ['#a18cd1', '#fbc2eb'], label: 'Lavender' },
+            { type: 'gradient', value: ['#fccb90', '#d57eeb'], label: 'Peach' },
+            { type: 'solid', value: '#1a1a2e', label: 'Dark' },
+            { type: 'solid', value: '#ffffff', label: 'White' },
+            { type: 'transparent', value: null, label: 'Transparent' },
+        ];
+
+        // ===== DOM Refs =====
+        const uploadSection = document.getElementById('uploadSection');
+        const editorSection = document.getElementById('editorSection');
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const canvas = document.getElementById('previewCanvas');
+        const ctx = canvas.getContext('2d');
+        const changeImageBtn = document.getElementById('changeImageBtn');
+        const downloadPngBtn = document.getElementById('downloadPngBtn');
+        const copyClipboardBtn = document.getElementById('copyClipboardBtn');
+        const copyStatus = document.getElementById('copyStatus');
+        const swatchContainer = document.getElementById('swatchContainer');
+        const paddingSlider = document.getElementById('paddingSlider');
+        const paddingValue = document.getElementById('paddingValue');
+        const radiusSlider = document.getElementById('radiusSlider');
+        const radiusValue = document.getElementById('radiusValue');
+        const shadowToggle = document.getElementById('shadowToggle');
+        const shadowSlider = document.getElementById('shadowSlider');
+        const shadowValueEl = document.getElementById('shadowValue');
+        const shadowControls = document.getElementById('shadowControls');
+        const scaleSlider = document.getElementById('scaleSlider');
+        const scaleValueEl = document.getElementById('scaleValue');
+        const customColor = document.getElementById('customColor');
+        const useCustomColorBtn = document.getElementById('useCustomColorBtn');
+
+        // ===== Build Swatches =====
+        function buildSwatches() {
+            swatchContainer.innerHTML = '';
+            presets.forEach((preset, idx) => {
+                const swatch = document.createElement('div');
+                swatch.className = 'swatch' + (idx === 0 ? ' active' : '');
+                swatch.title = preset.label;
+                swatch.dataset.index = idx;
+
+                if (preset.type === 'gradient') {
+                    swatch.style.background = `linear-gradient(135deg, ${preset.value[0]}, ${preset.value[1]})`;
+                } else if (preset.type === 'solid') {
+                    swatch.style.background = preset.value;
+                    if (preset.value === '#ffffff') {
+                        swatch.style.border = '2px solid #e5e7eb';
+                    }
+                } else {
+                    swatch.classList.add('checkerboard');
+                }
+
+                swatch.addEventListener('click', () => {
+                    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+                    swatch.classList.add('active');
+                    currentBg = { type: preset.type, value: preset.value };
+                    renderPreview();
+                });
+                swatchContainer.appendChild(swatch);
+            });
+        }
+        buildSwatches();
+
+        // ===== Custom Color =====
+        useCustomColorBtn.addEventListener('click', () => {
+            document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+            currentBg = { type: 'solid', value: customColor.value };
+            renderPreview();
+        });
+
+        // ===== Slider Updates =====
+        paddingSlider.addEventListener('input', () => {
+            paddingValue.textContent = paddingSlider.value + 'px';
+            renderPreview();
+        });
+        radiusSlider.addEventListener('input', () => {
+            radiusValue.textContent = radiusSlider.value + 'px';
+            renderPreview();
+        });
+        shadowToggle.addEventListener('change', () => {
+            shadowControls.style.opacity = shadowToggle.checked ? '1' : '0.4';
+            shadowControls.style.pointerEvents = shadowToggle.checked ? 'auto' : 'none';
+            renderPreview();
+        });
+        shadowSlider.addEventListener('input', () => {
+            shadowValueEl.textContent = shadowSlider.value + 'px';
+            renderPreview();
+        });
+        scaleSlider.addEventListener('input', () => {
+            scaleValueEl.textContent = scaleSlider.value + '%';
+            renderPreview();
+        });
+
+        // ===== File Handling =====
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const file = Array.from(e.dataTransfer.files).find(f => f.type.startsWith('image/'));
+            if (file) loadFile(file);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) loadFile(e.target.files[0]);
+            fileInput.value = '';
+        });
+
+        // ===== Clipboard Paste =====
+        document.addEventListener('paste', (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    e.preventDefault();
+                    const blob = item.getAsFile();
+                    if (blob) loadFile(blob);
+                    return;
+                }
+            }
+        });
+
+        function loadFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    screenshotImg = img;
+                    uploadSection.classList.add('hidden');
+                    editorSection.classList.remove('hidden');
+                    renderPreview();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        changeImageBtn.addEventListener('click', () => {
+            screenshotImg = null;
+            editorSection.classList.add('hidden');
+            uploadSection.classList.remove('hidden');
+        });
+
+        // ===== Render Preview =====
+        function renderPreview() {
+            if (!screenshotImg) return;
+
+            const scale = parseInt(scaleSlider.value) / 100;
+            const padding = parseInt(paddingSlider.value);
+            const radius = parseInt(radiusSlider.value);
+            const shadowEnabled = shadowToggle.checked;
+            const shadowBlur = parseInt(shadowSlider.value);
+
+            const imgW = Math.round(screenshotImg.naturalWidth * scale);
+            const imgH = Math.round(screenshotImg.naturalHeight * scale);
+
+            const totalW = imgW + padding * 2;
+            const totalH = imgH + padding * 2;
+
+            canvas.width = totalW;
+            canvas.height = totalH;
+
+            // Background
+            if (currentBg.type === 'gradient') {
+                const grad = ctx.createLinearGradient(0, 0, totalW, totalH);
+                grad.addColorStop(0, currentBg.value[0]);
+                grad.addColorStop(1, currentBg.value[1]);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, totalW, totalH);
+            } else if (currentBg.type === 'solid') {
+                ctx.fillStyle = currentBg.value;
+                ctx.fillRect(0, 0, totalW, totalH);
+            } else {
+                // Transparent - draw checkerboard
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, totalW, totalH);
+                ctx.fillStyle = '#e0e0e0';
+                const size = 16;
+                for (let y = 0; y < totalH; y += size) {
+                    for (let x = 0; x < totalW; x += size) {
+                        if ((Math.floor(x / size) + Math.floor(y / size)) % 2 === 0) {
+                            ctx.fillRect(x, y, size, size);
+                        }
+                    }
+                }
+            }
+
+            const imgX = padding;
+            const imgY = padding;
+
+            // Shadow
+            if (shadowEnabled && shadowBlur > 0) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                ctx.shadowBlur = shadowBlur;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = shadowBlur * 0.3;
+
+                // Draw a rounded rectangle for the shadow
+                ctx.beginPath();
+                roundRect(ctx, imgX, imgY, imgW, imgH, radius);
+                ctx.fillStyle = 'rgba(0,0,0,1)';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Clip and draw image with rounded corners
+            ctx.save();
+            ctx.beginPath();
+            roundRect(ctx, imgX, imgY, imgW, imgH, radius);
+            ctx.clip();
+            ctx.drawImage(screenshotImg, imgX, imgY, imgW, imgH);
+            ctx.restore();
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            r = Math.min(r, w / 2, h / 2);
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        // ===== Export: Download PNG =====
+        downloadPngBtn.addEventListener('click', () => {
+            // Render at full resolution to an offscreen canvas
+            const exportCanvas = renderExportCanvas();
+            exportCanvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'beautified-screenshot.png';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }, 'image/png');
+        });
+
+        // ===== Export: Copy to Clipboard =====
+        copyClipboardBtn.addEventListener('click', async () => {
+            try {
+                const exportCanvas = renderExportCanvas();
+                const blob = await new Promise(resolve => exportCanvas.toBlob(resolve, 'image/png'));
+                await navigator.clipboard.write([
+                    new ClipboardItem({ 'image/png': blob })
+                ]);
+                copyStatus.classList.remove('hidden');
+                setTimeout(() => copyStatus.classList.add('hidden'), 2000);
+            } catch (err) {
+                alert('Could not copy to clipboard. Your browser may not support this feature, or you may need to grant permission.');
+            }
+        });
+
+        function renderExportCanvas() {
+            if (!screenshotImg) return canvas;
+
+            const scale = parseInt(scaleSlider.value) / 100;
+            const padding = parseInt(paddingSlider.value);
+            const radius = parseInt(radiusSlider.value);
+            const shadowEnabled = shadowToggle.checked;
+            const shadowBlur = parseInt(shadowSlider.value);
+
+            const imgW = Math.round(screenshotImg.naturalWidth * scale);
+            const imgH = Math.round(screenshotImg.naturalHeight * scale);
+
+            const totalW = imgW + padding * 2;
+            const totalH = imgH + padding * 2;
+
+            const expCanvas = document.createElement('canvas');
+            expCanvas.width = totalW;
+            expCanvas.height = totalH;
+            const expCtx = expCanvas.getContext('2d');
+
+            // Background
+            if (currentBg.type === 'gradient') {
+                const grad = expCtx.createLinearGradient(0, 0, totalW, totalH);
+                grad.addColorStop(0, currentBg.value[0]);
+                grad.addColorStop(1, currentBg.value[1]);
+                expCtx.fillStyle = grad;
+                expCtx.fillRect(0, 0, totalW, totalH);
+            } else if (currentBg.type === 'solid') {
+                expCtx.fillStyle = currentBg.value;
+                expCtx.fillRect(0, 0, totalW, totalH);
+            } else {
+                // Transparent: leave canvas transparent for PNG export
+            }
+
+            const imgX = padding;
+            const imgY = padding;
+
+            // Shadow
+            if (shadowEnabled && shadowBlur > 0) {
+                expCtx.save();
+                expCtx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                expCtx.shadowBlur = shadowBlur;
+                expCtx.shadowOffsetX = 0;
+                expCtx.shadowOffsetY = shadowBlur * 0.3;
+                expCtx.beginPath();
+                roundRect(expCtx, imgX, imgY, imgW, imgH, radius);
+                expCtx.fillStyle = 'rgba(0,0,0,1)';
+                expCtx.fill();
+                expCtx.restore();
+            }
+
+            // Clip and draw
+            expCtx.save();
+            expCtx.beginPath();
+            roundRect(expCtx, imgX, imgY, imgW, imgH, radius);
+            expCtx.clip();
+            expCtx.drawImage(screenshotImg, imgX, imgY, imgW, imgH);
+            expCtx.restore();
+
+            return expCanvas;
+        }
+    </script>
+</body>
+</html>

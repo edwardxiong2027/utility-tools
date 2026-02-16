@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Counter - Free Online Word &amp; Character Counter</title>
+    <meta name="description" content="Count words, characters, sentences, paragraphs, and estimate reading time. Free online tool.">
+    <meta name="keywords" content="word counter, character counter, sentence counter, paragraph counter, reading time, online tool">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Word Counter - Free Online Word & Character Counter">
+    <meta property="og:description" content="Count words, characters, sentences, paragraphs, and estimate reading time. Free online tool.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9874;</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold hover:text-indigo-200 transition-colors">Utility Tools</a>
+            <span class="text-sm font-medium text-indigo-200">Word Counter</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl mx-auto px-4 py-8 w-full">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">Word Counter</h1>
+            <p class="text-gray-600">Count words, characters, sentences, paragraphs, and estimate reading time in real-time.</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                <p class="text-3xl font-bold text-indigo-600" id="statWords">0</p>
+                <p class="text-sm text-gray-500 mt-1">Words</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                <p class="text-3xl font-bold text-indigo-600" id="statCharsSpaces">0</p>
+                <p class="text-sm text-gray-500 mt-1">Characters (with spaces)</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                <p class="text-3xl font-bold text-indigo-600" id="statCharsNoSpaces">0</p>
+                <p class="text-sm text-gray-500 mt-1">Characters (no spaces)</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                <p class="text-3xl font-bold text-indigo-600" id="statSentences">0</p>
+                <p class="text-sm text-gray-500 mt-1">Sentences</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                <p class="text-3xl font-bold text-indigo-600" id="statParagraphs">0</p>
+                <p class="text-sm text-gray-500 mt-1">Paragraphs</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border p-4 text-center">
+                <p class="text-3xl font-bold text-indigo-600" id="statReadTime">0 sec</p>
+                <p class="text-sm text-gray-500 mt-1">Reading Time</p>
+            </div>
+        </div>
+
+        <!-- Textarea -->
+        <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Your Text</h2>
+                <div class="flex gap-2">
+                    <button onclick="clearText()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-5 rounded-lg transition-colors text-sm">Clear</button>
+                    <button onclick="copyText()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-5 rounded-lg transition-colors text-sm">Copy Text</button>
+                    <button onclick="downloadText()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg transition-colors text-sm">Download as TXT</button>
+                </div>
+            </div>
+            <textarea
+                id="textInput"
+                class="w-full min-h-[300px] border border-gray-200 rounded-lg p-4 resize-y focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-gray-800 bg-gray-50 text-base leading-relaxed"
+                placeholder="Start typing or paste your text here..."
+                spellcheck="true"
+            ></textarea>
+        </div>
+
+        <!-- Additional Analysis -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Top 10 Frequent Words -->
+            <div class="bg-white rounded-xl shadow-sm border p-6">
+                <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Top 10 Most Frequent Words</h2>
+                <div id="frequentWords" class="text-gray-500 text-sm">
+                    <p class="text-gray-400 italic">Start typing to see word frequency...</p>
+                </div>
+            </div>
+
+            <!-- Word Analysis -->
+            <div class="bg-white rounded-xl shadow-sm border p-6">
+                <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Word Analysis</h2>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <span class="text-sm text-gray-600">Average Word Length</span>
+                        <span class="text-sm font-semibold text-indigo-600" id="avgWordLength">0</span>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <span class="text-sm text-gray-600">Longest Word</span>
+                        <span class="text-sm font-semibold text-indigo-600 max-w-[200px] truncate" id="longestWord" title="">--</span>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <span class="text-sm text-gray-600">Average Sentence Length</span>
+                        <span class="text-sm font-semibold text-indigo-600" id="avgSentenceLength">0 words</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-auto">
+        <div class="max-w-5xl mx-auto px-4 py-6">
+            <p class="text-sm text-gray-500 mb-3 font-medium">All Tools</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="/json-formatter/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">JSON Formatter</a>
+                <a href="/pdf-merger/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">PDF Merger</a>
+                <a href="/qr-generator/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">QR Generator</a>
+                <a href="/image-compressor/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Image Compressor</a>
+                <a href="/gradient-generator/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Gradient Generator</a>
+                <a href="/base64-tool/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Base64 Tool</a>
+                <a href="/word-counter/" class="text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full transition-colors">Word Counter</a>
+                <a href="/screenshot-beautifier/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Screenshot Beautifier</a>
+                <a href="/uuid-generator/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">UUID Generator</a>
+                <a href="/invoice-generator/" class="text-sm text-gray-600 hover:text-indigo-600 bg-gray-100 px-3 py-1 rounded-full transition-colors">Invoice Generator</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const textInput = document.getElementById('textInput');
+
+        textInput.addEventListener('input', analyze);
+
+        function analyze() {
+            const text = textInput.value;
+
+            // Words
+            const words = text.trim() === '' ? [] : text.trim().split(/\s+/);
+            const wordCount = words.length;
+
+            // Characters
+            const charsWithSpaces = text.length;
+            const charsNoSpaces = text.replace(/\s/g, '').length;
+
+            // Sentences - split on sentence-ending punctuation followed by space or end
+            const sentences = text.trim() === '' ? [] : text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+            const sentenceCount = sentences.length;
+
+            // Paragraphs - split on one or more newlines
+            const paragraphs = text.trim() === '' ? [] : text.split(/\n\s*\n/).filter(p => p.trim().length > 0);
+            const paragraphCount = text.trim() === '' ? 0 : Math.max(paragraphs.length, text.trim().length > 0 ? 1 : 0);
+
+            // Reading time (200 wpm)
+            const readingMinutes = wordCount / 200;
+            let readTimeStr;
+            if (readingMinutes < 1) {
+                const secs = Math.ceil(readingMinutes * 60);
+                readTimeStr = `${secs} sec`;
+            } else if (readingMinutes < 60) {
+                readTimeStr = `${Math.ceil(readingMinutes)} min`;
+            } else {
+                const hrs = Math.floor(readingMinutes / 60);
+                const mins = Math.ceil(readingMinutes % 60);
+                readTimeStr = `${hrs} hr ${mins} min`;
+            }
+
+            // Update stats
+            document.getElementById('statWords').textContent = wordCount.toLocaleString();
+            document.getElementById('statCharsSpaces').textContent = charsWithSpaces.toLocaleString();
+            document.getElementById('statCharsNoSpaces').textContent = charsNoSpaces.toLocaleString();
+            document.getElementById('statSentences').textContent = sentenceCount.toLocaleString();
+            document.getElementById('statParagraphs').textContent = paragraphCount.toLocaleString();
+            document.getElementById('statReadTime').textContent = readTimeStr;
+
+            // Word analysis
+            if (wordCount > 0) {
+                // Clean words for analysis (remove punctuation)
+                const cleanWords = words.map(w => w.replace(/[^a-zA-Z0-9'-]/g, '').toLowerCase()).filter(w => w.length > 0);
+
+                // Average word length
+                const totalLength = cleanWords.reduce((sum, w) => sum + w.length, 0);
+                const avgLen = cleanWords.length > 0 ? (totalLength / cleanWords.length).toFixed(1) : 0;
+                document.getElementById('avgWordLength').textContent = `${avgLen} chars`;
+
+                // Longest word
+                const longest = cleanWords.reduce((a, b) => a.length >= b.length ? a : b, '');
+                const longestEl = document.getElementById('longestWord');
+                longestEl.textContent = longest || '--';
+                longestEl.title = longest || '';
+
+                // Average sentence length
+                const avgSentLen = sentenceCount > 0 ? (wordCount / sentenceCount).toFixed(1) : 0;
+                document.getElementById('avgSentenceLength').textContent = `${avgSentLen} words`;
+
+                // Top 10 frequent words
+                const freq = {};
+                cleanWords.forEach(w => {
+                    if (w.length > 0) {
+                        freq[w] = (freq[w] || 0) + 1;
+                    }
+                });
+                const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 10);
+                const freqContainer = document.getElementById('frequentWords');
+
+                if (sorted.length > 0) {
+                    const maxCount = sorted[0][1];
+                    freqContainer.innerHTML = sorted.map(([word, count], i) => {
+                        const barWidth = Math.max((count / maxCount) * 100, 8);
+                        return `
+                            <div class="flex items-center gap-3 py-1.5 ${i < sorted.length - 1 ? 'border-b border-gray-50' : ''}">
+                                <span class="text-sm text-gray-700 w-24 truncate font-medium" title="${word}">${word}</span>
+                                <div class="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-indigo-500 h-2 rounded-full" style="width: ${barWidth}%"></div>
+                                </div>
+                                <span class="text-xs text-gray-500 w-8 text-right">${count}</span>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    freqContainer.innerHTML = '<p class="text-gray-400 italic">Start typing to see word frequency...</p>';
+                }
+            } else {
+                document.getElementById('avgWordLength').textContent = '0';
+                document.getElementById('longestWord').textContent = '--';
+                document.getElementById('longestWord').title = '';
+                document.getElementById('avgSentenceLength').textContent = '0 words';
+                document.getElementById('frequentWords').innerHTML = '<p class="text-gray-400 italic">Start typing to see word frequency...</p>';
+            }
+        }
+
+        function clearText() {
+            textInput.value = '';
+            analyze();
+            textInput.focus();
+        }
+
+        function copyText() {
+            const text = textInput.value;
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = original; }, 1500);
+            });
+        }
+
+        function downloadText() {
+            const text = textInput.value;
+            if (!text) return;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'text.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize
+        analyze();
+    </script>
+</body>
+</html>
